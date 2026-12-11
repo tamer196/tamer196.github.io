@@ -223,6 +223,8 @@ a:hover { color: var(--color-accent-hover); text-decoration-thickness: 2px; }
 }
 .status-soon .icon { color: var(--color-soon-text); }
 .card-actions .btn-primary { margin-right: auto; }
+/* Code links stay together: the group wraps to its own row as a unit. */
+.card-code { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--color-border); padding-block: var(--space-7); background: var(--color-surface); }
