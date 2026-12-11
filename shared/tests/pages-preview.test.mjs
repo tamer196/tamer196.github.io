@@ -73,6 +73,13 @@ describe('pages-preview --base /demo/', () => {
     assert.match(await res.text(), /NOT FOUND PAGE/);
   });
 
+  it('answers 400 to a malformed URL and keeps serving (no crash)', async () => {
+    const res = await get('/demo/%E0%A4%A');
+    assert.equal(res.status, 400);
+    const after = await get('/demo/');
+    assert.equal(after.status, 200);
+  });
+
   for (const path of ['/demo/..%2fsecret.txt', '/demo/..%2f..%2fsecret.txt', '/demo/%2e%2e/secret.txt', '/demo/%2e%2e%2fsecret.txt']) {
     it(`does not serve a path that escapes the build folder (${path})`, async () => {
       const res = await get(path);

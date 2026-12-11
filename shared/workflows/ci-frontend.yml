@@ -69,9 +69,23 @@ jobs:
       - name: CSP and service-worker guard (shared origin, PORT-52)
         run: |
           fail=0
+          if [ -z "$(find "$BUILD_DIR" -name '*.html' -print -quit 2>/dev/null)" ]; then
+            echo "::error::no HTML pages in '$BUILD_DIR' (wrong BUILD_DIR?)"; exit 1
+          fi
           while IFS= read -r f; do
-            grep -qi 'http-equiv="content-security-policy"' "$f" || { echo "::error file=$f::no CSP meta tag"; fail=1; }
-            grep -qi 'worker-src' "$f" || { echo "::error file=$f::CSP has no worker-src"; fail=1; }
+            csp="$(tr '[:cntrl:]' ' ' < "$f" | grep -oiE '<meta[^>]*http-equiv=["'"'"']?content-security-policy["'"'"']?[^>]*>' || true)"
+            [ -n "$csp" ] || { echo "::error file=$f::no CSP meta tag"; fail=1; continue; }
+            ws="$(echo "$csp" | grep -oiE 'worker-src[^;">]*' || true)"
+            [ -n "$ws" ] || { echo "::error file=$f::CSP has no worker-src"; fail=1; continue; }
+            while IFS= read -r directive; do
+              read -ra tokens <<< "$directive"
+              for t in "${tokens[@]:1}"; do
+                case "$t" in
+                  "'none'"|blob:) ;;
+                  *) echo "::error file=$f::worker-src allows $t (only 'none' and blob: are allowed, ADR-014)"; fail=1 ;;
+                esac
+              done
+            done <<< "$ws"
             ! grep -qi "unsafe-eval" "$f" || { echo "::error file=$f::'unsafe-eval' in CSP"; fail=1; }
           done < <(find "$BUILD_DIR" -name '*.html')
           if grep -rIl 'serviceWorker.register' "$BUILD_DIR"; then echo "::error::service worker registration (System Design §15 rule 2)"; fail=1; fi
@@ -114,6 +128,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Custom secret rules present (SEC-03)
+        run: test -f trivy-secret.yaml || { echo "::error::trivy-secret.yaml missing at the repo root (copy it from shared/)"; exit 1; }
 
       - name: Scan repository (vulnerable dependencies, secrets incl. custom .NET rules, misconfigurations)
         run: >

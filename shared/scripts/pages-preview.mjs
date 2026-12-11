@@ -35,7 +35,13 @@ async function resolveFile(path) {
 }
 
 createServer(async (req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('400 Bad Request');
+  }
   if (base !== '/' && pathname === base.slice(0, -1)) {
     res.writeHead(301, { Location: base });
     return res.end();

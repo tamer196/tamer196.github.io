@@ -111,6 +111,15 @@ describe('workflows: pinning and hardening (ADR-013)', () => {
     assert.match(t, /image --severity HIGH,CRITICAL[^\n]*site:ci/);
   });
 
+  it('every workflow with a Trivy fs scan first checks that trivy-secret.yaml exists (SEC-03)', () => {
+    for (const w of ['workflows/ci-frontend.yml', 'workflows/ci-dotnet.yml']) {
+      const t = read(w);
+      const check = t.indexOf('test -f trivy-secret.yaml');
+      const scan = t.indexOf('fs --scanners');
+      assert.ok(check !== -1 && scan !== -1 && check < scan, `${w}: missing "test -f trivy-secret.yaml" before the Trivy fs scan`);
+    }
+  });
+
   it('ci-frontend carries the workflow-hardening rules as a header comment', () => {
     const header = read('workflows/ci-frontend.yml').split('\nname: CI')[0];
     for (const rule of ['pull_request_target', 'github.event.', 'full commit SHA', 'persist-credentials: false', 'npm ci --ignore-scripts', '--secret-config trivy-secret.yaml']) {

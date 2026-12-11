@@ -34,16 +34,16 @@ const page = (csp) =>
 const script = extractGuardScript();
 const roots = [];
 
-function runGuard(files) {
+function runGuard(files, { buildDir } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'csp-guard-'));
   roots.push(dir);
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), content);
   }
-  const res = spawnSync('bash', ['-c', script], { env: { ...process.env, BUILD_DIR: dir }, encoding: 'utf8' });
+  const res = spawnSync('bash', ['-c', script], { env: { ...process.env, BUILD_DIR: buildDir ? buildDir(dir) : dir }, encoding: 'utf8' });
   const output = `${res.stdout}${res.stderr}`.replaceAll(dir, '<build>').trim();
-  console.log(`--- ${Object.keys(files).join(', ')} -> exit ${res.status}\n${output}`);
+  console.log(`--- ${Object.keys(files).join(', ') || '(no files)'} -> exit ${res.status}\n${output}`);
   return { status: res.status, output };
 }
 
@@ -78,5 +78,49 @@ describe('CSP and service-worker guard', () => {
     assert.equal(status, 1);
     assert.match(output, /main\.js/);
     assert.match(output, /service worker registration/);
+  });
+
+  // Security review M1: worker-src must not allow a same-origin or remote script; the guard must not pass on an empty build.
+  it("passes with worker-src 'none' or blob: (Pixi, Redoc), also on a meta tag spread over several lines", () => {
+    assert.equal(runGuard({ 'index.html': page(`default-src 'self'; worker-src blob:`) }).status, 0);
+    const multiline = `<!doctype html><html><head><meta charset="utf-8">
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; worker-src 'none'">
+</head></html>`;
+    assert.equal(runGuard({ 'index.html': multiline }).status, 0);
+  });
+
+  it('passes when a second CSP (Angular autoCsp) has no worker-src but another one has worker-src none', () => {
+    const two = `<html><head><meta http-equiv="Content-Security-Policy" content="script-src 'sha256-abc'"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'none'"></head></html>`;
+    assert.equal(runGuard({ 'index.html': two }).status, 0);
+  });
+
+  for (const value of [`'self'`, '*', `'none' 'self'`, 'https://cdn.example.com', 'data:']) {
+    it(`fails on worker-src ${value}`, () => {
+      const { status, output } = runGuard({ 'index.html': page(`default-src 'self'; worker-src ${value}`) });
+      assert.equal(status, 1);
+      assert.match(output, /worker-src allows/);
+    });
+  }
+
+  it('fails when worker-src only appears outside the CSP (an HTML comment)', () => {
+    const html = `<html><head><!-- worker-src 'none' --><meta http-equiv="Content-Security-Policy" content="default-src 'self'"></head></html>`;
+    const { status, output } = runGuard({ 'index.html': html });
+    assert.equal(status, 1);
+    assert.match(output, /no worker-src/);
+  });
+
+  it('fails when BUILD_DIR is empty, missing or has no HTML pages', () => {
+    for (const [files, buildDir] of [
+      [{ 'index.html': page(GOOD_CSP) }, () => ''],
+      [{ 'index.html': page(GOOD_CSP) }, (d) => `${d}/does-not-exist`],
+      [{ 'app.js': 'console.log(1)' }, undefined],
+      [{}, undefined],
+    ]) {
+      const { status, output } = runGuard(files, { buildDir });
+      assert.equal(status, 1);
+      assert.match(output, /no HTML pages/);
+    }
   });
 });

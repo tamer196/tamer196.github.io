@@ -62,6 +62,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Custom secret rules present (SEC-03)
+        run: test -f trivy-secret.yaml || { echo "::error::trivy-secret.yaml missing at the repo root (copy it from shared/)"; exit 1; }
+
       - name: Scan repository (vulnerabilities, secrets incl. custom .NET rules, misconfigurations)
         run: >
           docker run --rm -v "$PWD:/repo" -w /repo "$TRIVY_IMAGE"
