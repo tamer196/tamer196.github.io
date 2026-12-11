@@ -6,4 +6,5 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }   # same 7-day cooldown as npm; security updates are not delayed
     groups: { actions: { patterns: ["*"] } }

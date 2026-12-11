@@ -1,5 +1,6 @@
 // Tests for the "CSP and service-worker guard" step of shared/workflows/ci-frontend.yml (ADR-014, SEC-05/06).
 // The step's script is extracted from the workflow file, so the test always runs the real thing.
+// The script runs with `bash -eo pipefail`, the shell options GitHub Actions uses for run: steps.
 // Fixtures are created per run and are not committed. Needs bash (present on ubuntu-latest and in Git Bash).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -41,7 +42,7 @@ function runGuard(files, { buildDir } = {}) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), content);
   }
-  const res = spawnSync('bash', ['-c', script], { env: { ...process.env, BUILD_DIR: buildDir ? buildDir(dir) : dir }, encoding: 'utf8' });
+  const res = spawnSync('bash', ['-eo', 'pipefail', '-c', script], { env: { ...process.env, BUILD_DIR: buildDir ? buildDir(dir) : dir }, encoding: 'utf8' });
   const output = `${res.stdout}${res.stderr}`.replaceAll(dir, '<build>').trim();
   console.log(`--- ${Object.keys(files).join(', ') || '(no files)'} -> exit ${res.status}\n${output}`);
   return { status: res.status, output };

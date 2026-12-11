@@ -158,6 +158,12 @@ describe('dependabot.yml (SEC-07, SEC-12)', () => {
     const npm = text.split(/\n {2}- package-ecosystem: /).find((b) => b.startsWith('npm'));
     assert.match(npm, /cooldown: \{ default-days: 7 \}/);
   });
+  it('github-actions and docker also have a cooldown of 7 days (SEC-07 supply chain)', () => {
+    for (const eco of ['github-actions', 'docker']) {
+      const block = text.split(/\n {2}- package-ecosystem: /).find((b) => b.startsWith(`${eco}\n`));
+      assert.match(block, /cooldown: \{ default-days: 7 \}/, eco);
+    }
+  });
   it('the commented nuget entry has a cooldown of 7 days', () => {
     assert.match(text, /#\s+- package-ecosystem: nuget[\s\S]*#\s+cooldown: \{ default-days: 7 \}/);
   });

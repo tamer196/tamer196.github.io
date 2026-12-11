@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // shared: pages-preview v1.0.0 (tamer196/tamer196.github.io/shared)
-// Usage: node scripts/pages-preview.mjs --dir <build dir> --base /<repo>/ --port 4173
+// Usage: node scripts/pages-preview.mjs --dir <build dir> --base /<repo>/ --port 4173 [--host 127.0.0.1]
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -11,6 +11,7 @@ const { values } = parseArgs({
     dir: { type: 'string', default: 'dist' },
     base: { type: 'string', default: '/' },
     port: { type: 'string', default: '4173' },
+    host: { type: 'string', default: '127.0.0.1' }, // loopback only; pass --host 0.0.0.0 to reach it from another machine
   },
 });
 const root = resolve(values.dir);
@@ -42,14 +43,23 @@ createServer(async (req, res) => {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('400 Bad Request');
   }
-  if (base !== '/' && pathname === base.slice(0, -1)) {
-    res.writeHead(301, { Location: base });
-    return res.end();
-  }
+  const redirect = (location) => {
+    res.writeHead(301, { Location: location });
+    res.end();
+  };
+  if (base !== '/' && pathname === base.slice(0, -1)) return redirect(base);
   let found = null;
   if (pathname.startsWith(base)) {
     const target = normalize(join(root, pathname.slice(base.length)));
-    if (target === root || target.startsWith(root + sep)) found = await resolveFile(target);
+    if (target === root || target.startsWith(root + sep)) {
+      // Like GitHub Pages and nginx: a folder without a trailing slash is redirected to the slash form.
+      const info = await stat(target).catch(() => null);
+      if (info?.isDirectory() && !pathname.endsWith('/')) {
+        const url = new URL(req.url, 'http://localhost');
+        return redirect(`/${url.pathname.replace(/^\/+/, '')}/${url.search}`); // leading slashes collapsed: no open redirect
+      }
+      found = await resolveFile(target);
+    }
   }
   const path = found ?? join(root, '404.html');
   try {
@@ -60,6 +70,6 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
   }
-}).listen(Number(values.port), () => {
-  console.log(`pages-preview listening on http://localhost:${values.port}${base}`);
+}).listen(Number(values.port), values.host, () => {
+  console.log(`pages-preview listening on http://${values.host}:${values.port}${base}`);
 });
