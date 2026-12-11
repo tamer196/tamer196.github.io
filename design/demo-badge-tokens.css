@@ -1,0 +1,94 @@
+/* GENERATED from design/demo-badge-tokens.json by design/tools/build-tokens.mjs. Do not edit by hand. */
+.db-host {
+  --db-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --db-font-size-label: 0.875rem;
+  --db-font-size-body: 0.875rem;
+  --db-font-size-title: 1rem;
+  --db-font-line-height: 1.4;
+  --db-size-target: 44px;
+  --db-size-panel: 18.5rem;
+  --db-size-edge: 12px;
+  --db-size-icon: 18px;
+  --db-radius-panel: 14px;
+  --db-radius-pill: 999px;
+  --db-radius-control: 8px;
+  --db-z-index: 2147483000;
+  --db-motion-duration-base: 160ms;
+  --db-motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.db-host,
+.db-host[theme="light"] {
+  color-scheme: light;
+  --db-color-bg: #FFFFFF;
+  --db-color-fg: #1F2328;
+  --db-color-muted: #59636E;
+  --db-color-border: #D1D9E0;
+  --db-color-control: #818B98;
+  --db-color-hover: #F2F4F7;
+  --db-color-accent: #0B57D0;
+  --db-color-focus: #0B57D0;
+  --db-color-sample-bg: #FFF1C7;
+  --db-color-sample-text: #6A4200;
+  --db-color-sample-dot: #B7791F;
+  --db-color-readonly-bg: #E3EDFD;
+  --db-color-readonly-text: #1A4594;
+  --db-color-danger: #B3261E;
+  --db-color-danger-solid: #B3261E;
+  --db-color-on-danger: #FFFFFF;
+  --db-color-scrim: rgb(15 18 24 / 0.5);
+  --db-color-shadow: 0 1px 2px rgb(15 18 24 / 0.10), 0 8px 24px rgb(15 18 24 / 0.16);
+}
+
+.db-host[theme="dark"] {
+  color-scheme: dark;
+  --db-color-bg: #1E232A;
+  --db-color-fg: #E6EDF3;
+  --db-color-muted: #A2ACB8;
+  --db-color-border: #3A424D;
+  --db-color-control: #7D8794;
+  --db-color-hover: #2A3038;
+  --db-color-accent: #86B7FF;
+  --db-color-focus: #86B7FF;
+  --db-color-sample-bg: #3B2F10;
+  --db-color-sample-text: #F6D47E;
+  --db-color-sample-dot: #E3B341;
+  --db-color-readonly-bg: #162B4A;
+  --db-color-readonly-text: #B0CCFF;
+  --db-color-danger: #FF9B93;
+  --db-color-danger-solid: #F2706A;
+  --db-color-on-danger: #1A0B0A;
+  --db-color-scrim: rgb(0 0 0 / 0.6);
+  --db-color-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+/* No JS / no stored choice: follow the OS. */
+@media (prefers-color-scheme: dark) {
+  .db-host:not([theme]) {
+    color-scheme: dark;
+    --db-color-bg: #1E232A;
+    --db-color-fg: #E6EDF3;
+    --db-color-muted: #A2ACB8;
+    --db-color-border: #3A424D;
+    --db-color-control: #7D8794;
+    --db-color-hover: #2A3038;
+    --db-color-accent: #86B7FF;
+    --db-color-focus: #86B7FF;
+    --db-color-sample-bg: #3B2F10;
+    --db-color-sample-text: #F6D47E;
+    --db-color-sample-dot: #E3B341;
+    --db-color-readonly-bg: #162B4A;
+    --db-color-readonly-text: #B0CCFF;
+    --db-color-danger: #FF9B93;
+    --db-color-danger-solid: #F2706A;
+    --db-color-on-danger: #1A0B0A;
+    --db-color-scrim: rgb(0 0 0 / 0.6);
+    --db-color-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-host {
+    --db-motion-duration-base: 0ms;
+  }
+}
