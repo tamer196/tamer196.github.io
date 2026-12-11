@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;demo-badge&gt; states · design prototype</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../demo-badge-tokens.css">
+<link rel="stylesheet" href="demo-badge.css">
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #F4F4F2; color: #1b1d22; }
+  header, main { max-width: 76rem; margin: 0 auto; padding: 24px 20px; }
+  main { padding-bottom: 160px; }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; } h2 { font-size: 1.125rem; margin: 32px 0 12px; }
+  p.lead { margin: 0; color: #4a5060; max-width: 60ch; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .frame { position: relative; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid #d5d8de; }
+  .frame[data-theme="light"] { background: #EEF1F6; } .frame[data-theme="dark"] { background: #0E1116; }
+  .frame--dialog { height: 300px; }
+  .frame .db-host { position: absolute; }
+  .frame .dlg-host { inset: 0; max-width: none; }
+  .dlg-scrim { position: absolute; inset: 0; display: grid; place-items: center; background: var(--db-color-scrim); }
+  .dlg-static { position: static; display: block; margin: 0; }
+  .dlg-h { margin: 0 0 8px !important; font-size: var(--db-font-size-title); font-weight: 700; color: var(--db-color-fg) !important; }
+  .dlg-fake { display: inline-flex; align-items: center; }
+  .fake-app { position: absolute; inset: 16px 16px auto; display: grid; gap: 10px; }
+  .fake-app i { display: block; height: 14px; border-radius: 7px; background: currentColor; opacity: .12; }
+  .fake-app i:nth-child(1) { width: 60%; height: 22px; } .fake-app i:nth-child(3) { width: 80%; }
+  .frame[data-theme="dark"] .fake-app { color: #fff; }
+  .cap { position: absolute; top: 12px; right: 12px; margin: 0; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #fff; color: #333; border: 1px solid #ccc; }
+  .frame--dialog .cap { top: 8px; }
+  .live-note { background: #fff; border: 1px solid #d5d8de; border-radius: 12px; padding: 16px; max-width: 60ch; }
+  .live-note button { min-height: 44px; padding: 0 14px; margin: 4px 4px 0 0; font: inherit; border-radius: 8px; border: 1px solid #818B98; background: #fff; color: inherit; cursor: pointer; }
+  :root[data-theme="dark"] body { background: #0E1116; color: #E6EDF3; }
+  :root[data-theme="dark"] .live-note { background: #161B22; border-color: #3A424D; }
+  :root[data-theme="dark"] .live-note button { background: #1E232A; }
+  :root[data-theme="dark"] p.lead { color: #A2ACB8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>&lt;demo-badge&gt; — states and copy</h1>
+  <p class="lead">Spec: Paca Docs › 04 Design › Demo Badge Spec. Static gallery: 3 variants × expanded/collapsed × light/dark, plus the Reset confirm. The live badge on this page (bottom-left) works: collapse/expand, Reset (native &lt;dialog&gt;), and it follows the page theme.</p>
+</header>
+<main>
+  <section class="live-note" aria-labelledby="live-h">
+    <h2 id="live-h" style="margin-top:0">Try the live badge</h2>
+    <p>Variant:
+      <button type="button" data-variant="sample-data">sample-data</button>
+      <button type="button" data-variant="read-only">read-only</button>
+      <button type="button" data-variant="links">links</button></p>
+    <p>Page theme (the badge mirrors <code>&lt;html data-theme&gt;</code>; with none set it follows the OS):
+      <button type="button" data-theme-set="light">light</button>
+      <button type="button" data-theme-set="dark">dark</button>
+      <button type="button" data-theme-set="">OS setting</button></p>
+  </section>
+  <h2>All states</h2>
+  <div class="grid">
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="sample-data" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><span class="db-dot"></span>Demo · sample data<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--sample"><span class="db-dot"></span>Demo · sample data</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+        <li><a href="https://tamer196.github.io/ExampleAPI/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>API docs</a></li>
+      </ul>
+      <hr class="db-sep">
+      <button class="db-reset" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5.6 15a7 7 0 1 0 1.2-7.4L4 10"/></svg>Reset demo data</button>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>sample-data</code> · expanded · light</p>
+</div>
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="sample-data" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><span class="db-dot"></span>Demo · sample data<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--sample"><span class="db-dot"></span>Demo · sample data</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+        <li><a href="https://tamer196.github.io/ExampleAPI/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>API docs</a></li>
+      </ul>
+      <hr class="db-sep">
+      <button class="db-reset" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5.6 15a7 7 0 1 0 1.2-7.4L4 10"/></svg>Reset demo data</button>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>sample-data</code> · collapsed · light</p>
+</div>
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="read-only" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--readonly"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">A browse-only snapshot. Sign-in, cart and checkout need the full app, which runs with Docker (see the code).</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>read-only</code> · expanded · light</p>
+</div>
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="read-only" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--readonly"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">A browse-only snapshot. Sign-in, cart and checkout need the full app, which runs with Docker (see the code).</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>read-only</code> · collapsed · light</p>
+</div>
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="links" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-title">A portfolio project by Tamer Shamma</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>links</code> · expanded · light</p>
+</div>
+<div class="frame" data-theme="light">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="light">
+  <div class="db" data-variant="links" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-title">A portfolio project by Tamer Shamma</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>links</code> · collapsed · light</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="sample-data" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><span class="db-dot"></span>Demo · sample data<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--sample"><span class="db-dot"></span>Demo · sample data</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+        <li><a href="https://tamer196.github.io/ExampleAPI/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>API docs</a></li>
+      </ul>
+      <hr class="db-sep">
+      <button class="db-reset" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5.6 15a7 7 0 1 0 1.2-7.4L4 10"/></svg>Reset demo data</button>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>sample-data</code> · expanded · dark</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="sample-data" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><span class="db-dot"></span>Demo · sample data<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--sample"><span class="db-dot"></span>Demo · sample data</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+        <li><a href="https://tamer196.github.io/ExampleAPI/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>API docs</a></li>
+      </ul>
+      <hr class="db-sep">
+      <button class="db-reset" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5.6 15a7 7 0 1 0 1.2-7.4L4 10"/></svg>Reset demo data</button>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>sample-data</code> · collapsed · dark</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="read-only" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--readonly"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">A browse-only snapshot. Sign-in, cart and checkout need the full app, which runs with Docker (see the code).</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>read-only</code> · expanded · dark</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="read-only" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--readonly"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read-only demo</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">A browse-only snapshot. Sign-in, cart and checkout need the full app, which runs with Docker (see the code).</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>read-only</code> · collapsed · dark</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="links" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-title">A portfolio project by Tamer Shamma</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>links</code> · expanded · dark</p>
+</div>
+<div class="frame" data-theme="dark">
+  <div class="fake-app" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="db-host" theme="dark">
+  <div class="db" data-variant="links" data-state="collapsed">
+    <button class="db-pill" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About this demo<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel">
+      <div class="db-head"><span class="db-title">A portfolio project by Tamer Shamma</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <p class="cap"><code>links</code> · collapsed · dark</p>
+</div>
+<div class="frame frame--dialog" data-theme="light">
+  <div class="db-host dlg-host" theme="light">
+    <div class="db dlg-scrim">
+      <div class="db-dialog dlg-static">
+        <p class="dlg-h">Reset demo data?</p>
+        <p>This discards every change made in this session and restores the original sample data. The page reloads.</p>
+        <div class="db-actions"><span class="db-btn dlg-fake">Cancel</span><span class="db-btn db-btn--danger dlg-fake">Reset data</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Reset confirm · light</p>
+</div>
+<div class="frame frame--dialog" data-theme="dark">
+  <div class="db-host dlg-host" theme="dark">
+    <div class="db dlg-scrim">
+      <div class="db-dialog dlg-static">
+        <p class="dlg-h">Reset demo data?</p>
+        <p>This discards every change made in this session and restores the original sample data. The page reloads.</p>
+        <div class="db-actions"><span class="db-btn dlg-fake">Cancel</span><span class="db-btn db-btn--danger dlg-fake">Reset data</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Reset confirm · dark</p>
+</div>
+  </div>
+</main>
+<div id="live-slot" class="live-slot"><div class="db-host">
+  <aside class="db" aria-label="About this demo" data-variant="sample-data" data-state="expanded">
+    <button class="db-pill" type="button" aria-expanded="false" aria-controls="db-panel"><span class="db-dot"></span>Demo · sample data<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="db-chev"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="db-panel" id="db-panel">
+      <div class="db-head"><span class="db-chip db-chip--sample"><span class="db-dot"></span>Demo · sample data</span><button class="db-icon-btn" type="button" aria-expanded="true" aria-controls="db-panel" aria-label="Hide demo details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <p class="db-desc">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>
+      <ul class="db-links">
+        <li><a href="https://tamer196.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the portfolio</a></li>
+        <li><a href="https://github.com/tamer196/example"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Source code on GitHub</a></li>
+        <li><a href="https://tamer196.github.io/ExampleAPI/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>API docs</a></li>
+      </ul>
+      <hr class="db-sep">
+      <button class="db-reset" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5.6 15a7 7 0 1 0 1.2-7.4L4 10"/></svg>Reset demo data</button>
+    </div>
+    <dialog class="db-dialog" aria-labelledby="db-dlg-title" aria-describedby="db-dlg-desc">
+      <h2 id="db-dlg-title">Reset demo data?</h2>
+      <p id="db-dlg-desc">This discards every change made in this session and restores the original sample data. The page reloads.</p>
+      <form method="dialog" class="db-actions">
+        <button class="db-btn" value="cancel" autofocus>Cancel</button>
+        <button class="db-btn db-btn--danger" value="reset">Reset data</button>
+      </form>
+    </dialog>
+  </aside>
+</div></div>
+<script type="module">
+// Prototype behaviour only. PORT-51 implements this inside the Web Component.
+const KEY = "demo-badge:collapsed";
+const slot = document.getElementById("live-slot");
+const variants = {"sample-data":"<div class=\"db-host\">\n  <aside class=\"db\" aria-label=\"About this demo\" data-variant=\"sample-data\" data-state=\"expanded\">\n    <button class=\"db-pill\" type=\"button\" aria-expanded=\"false\" aria-controls=\"db-panel\"><span class=\"db-dot\"></span>Demo · sample data<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" class=\"db-chev\"><path d=\"M6 15l6-6 6 6\"/></svg></button>\n    <div class=\"db-panel\" id=\"db-panel\">\n      <div class=\"db-head\"><span class=\"db-chip db-chip--sample\"><span class=\"db-dot\"></span>Demo · sample data</span><button class=\"db-icon-btn\" type=\"button\" aria-expanded=\"true\" aria-controls=\"db-panel\" aria-label=\"Hide demo details\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>\n      <p class=\"db-desc\">Sample data only. Changes stay in this browser tab and are reset when the page reloads.</p>\n      <ul class=\"db-links\">\n        <li><a href=\"https://tamer196.github.io/\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg>Back to the portfolio</a></li>\n        <li><a href=\"https://github.com/tamer196/example\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16\"/></svg>Source code on GitHub</a></li>\n        <li><a href=\"https://tamer196.github.io/ExampleAPI/\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4M10 12h5M10 16h5\"/></svg>API docs</a></li>\n      </ul>\n      <hr class=\"db-sep\">\n      <button class=\"db-reset\" type=\"button\" aria-haspopup=\"dialog\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 4v6h6\"/><path d=\"M5.6 15a7 7 0 1 0 1.2-7.4L4 10\"/></svg>Reset demo data</button>\n    </div>\n    <dialog class=\"db-dialog\" aria-labelledby=\"db-dlg-title\" aria-describedby=\"db-dlg-desc\">\n      <h2 id=\"db-dlg-title\">Reset demo data?</h2>\n      <p id=\"db-dlg-desc\">This discards every change made in this session and restores the original sample data. The page reloads.</p>\n      <form method=\"dialog\" class=\"db-actions\">\n        <button class=\"db-btn\" value=\"cancel\" autofocus>Cancel</button>\n        <button class=\"db-btn db-btn--danger\" value=\"reset\">Reset data</button>\n      </form>\n    </dialog>\n  </aside>\n</div>","read-only":"<div class=\"db-host\">\n  <aside class=\"db\" aria-label=\"About this demo\" data-variant=\"read-only\" data-state=\"expanded\">\n    <button class=\"db-pill\" type=\"button\" aria-expanded=\"false\" aria-controls=\"db-panel\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Read-only demo<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" class=\"db-chev\"><path d=\"M6 15l6-6 6 6\"/></svg></button>\n    <div class=\"db-panel\" id=\"db-panel\">\n      <div class=\"db-head\"><span class=\"db-chip db-chip--readonly\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Read-only demo</span><button class=\"db-icon-btn\" type=\"button\" aria-expanded=\"true\" aria-controls=\"db-panel\" aria-label=\"Hide demo details\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>\n      <p class=\"db-desc\">A browse-only snapshot. Sign-in, cart and checkout need the full app, which runs with Docker (see the code).</p>\n      <ul class=\"db-links\">\n        <li><a href=\"https://tamer196.github.io/\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg>Back to the portfolio</a></li>\n        <li><a href=\"https://github.com/tamer196/example\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16\"/></svg>Source code on GitHub</a></li>\n      </ul>\n    </div>\n    <dialog class=\"db-dialog\" aria-labelledby=\"db-dlg-title\" aria-describedby=\"db-dlg-desc\">\n      <h2 id=\"db-dlg-title\">Reset demo data?</h2>\n      <p id=\"db-dlg-desc\">This discards every change made in this session and restores the original sample data. The page reloads.</p>\n      <form method=\"dialog\" class=\"db-actions\">\n        <button class=\"db-btn\" value=\"cancel\" autofocus>Cancel</button>\n        <button class=\"db-btn db-btn--danger\" value=\"reset\">Reset data</button>\n      </form>\n    </dialog>\n  </aside>\n</div>","links":"<div class=\"db-host\">\n  <aside class=\"db\" aria-label=\"About this demo\" data-variant=\"links\" data-state=\"expanded\">\n    <button class=\"db-pill\" type=\"button\" aria-expanded=\"false\" aria-controls=\"db-panel\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7.5v.5\"/></svg>About this demo<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" class=\"db-chev\"><path d=\"M6 15l6-6 6 6\"/></svg></button>\n    <div class=\"db-panel\" id=\"db-panel\">\n      <div class=\"db-head\"><span class=\"db-title\">A portfolio project by Tamer Shamma</span><button class=\"db-icon-btn\" type=\"button\" aria-expanded=\"true\" aria-controls=\"db-panel\" aria-label=\"Hide demo details\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>\n      \n      <ul class=\"db-links\">\n        <li><a href=\"https://tamer196.github.io/\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg>Back to the portfolio</a></li>\n        <li><a href=\"https://github.com/tamer196/example\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16\"/></svg>Source code on GitHub</a></li>\n      </ul>\n    </div>\n    <dialog class=\"db-dialog\" aria-labelledby=\"db-dlg-title\" aria-describedby=\"db-dlg-desc\">\n      <h2 id=\"db-dlg-title\">Reset demo data?</h2>\n      <p id=\"db-dlg-desc\">This discards every change made in this session and restores the original sample data. The page reloads.</p>\n      <form method=\"dialog\" class=\"db-actions\">\n        <button class=\"db-btn\" value=\"cancel\" autofocus>Cancel</button>\n        <button class=\"db-btn db-btn--danger\" value=\"reset\">Reset data</button>\n      </form>\n    </dialog>\n  </aside>\n</div>"};
+function mount(variant) {
+  slot.innerHTML = variants[variant];
+  const host = slot.querySelector(".db-host"); host.setAttribute("placement", "bottom-end"); const db = host.querySelector(".db");
+  const pill = db.querySelector(".db-pill"), hide = db.querySelector(".db-icon-btn");
+  const syncTheme = () => { const t = document.documentElement.dataset.theme; t === "light" || t === "dark" ? host.setAttribute("theme", t) : host.removeAttribute("theme"); };
+  syncTheme(); new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const set = (collapsed, focus) => {
+    db.dataset.state = collapsed ? "collapsed" : "expanded";
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch {}
+    if (focus) (collapsed ? pill : hide).focus();
+  };
+  let stored = null; try { stored = localStorage.getItem(KEY); } catch {}
+  set(stored === "1", false); // allow-list per SEC-10: only "1" collapses
+  pill.addEventListener("click", () => set(false, true));
+  hide.addEventListener("click", () => set(true, true));
+  db.addEventListener("keydown", (e) => { if (e.key === "Escape" && db.dataset.state === "expanded" && !db.querySelector("dialog[open]")) set(true, true); });
+  const reset = db.querySelector(".db-reset"), dlg = db.querySelector("dialog");
+  if (reset) {
+    reset.addEventListener("click", () => { dlg.returnValue = ""; dlg.showModal(); });
+    dlg.addEventListener("close", () => { if (dlg.returnValue === "reset") location.reload(); else reset.focus(); });
+  }
+}
+mount("sample-data");
+document.querySelectorAll("[data-variant]").forEach((b) => b.addEventListener("click", () => mount(b.dataset.variant)));
+document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => { const t = b.dataset.themeSet; t ? (document.documentElement.dataset.theme = t) : delete document.documentElement.dataset.theme; }));
+</script>
+</body>
+</html>

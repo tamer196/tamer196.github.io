@@ -1,0 +1,75 @@
+{
+  "$description": "<demo-badge> neutral tokens (PORT-49, spec for PORT-51). Identical in every demo. In the component, replace '.db-host' with ':host' and '[theme=…]' with the host attribute the component mirrors from <html data-theme>. Apps may override only --demo-badge-bg, --demo-badge-fg and --demo-badge-accent.",
+  "$prefix": "db",
+  "$selectors": {
+    "base": ".db-host",
+    "light": ".db-host,\n.db-host[theme=\"light\"]",
+    "dark": ".db-host[theme=\"dark\"]",
+    "auto": ".db-host:not([theme])"
+  },
+  "$contrast": [
+    ["fg", "bg", 4.5, "badge text"],
+    ["muted", "bg", 4.5, "description text"],
+    ["accent", "bg", 4.5, "link text"],
+    ["fg", "hover", 4.5, "row text on hover"],
+    ["accent", "hover", 4.5, "link text on hover"],
+    ["sampleText", "sampleBg", 4.5, "'Demo · sample data' chip"],
+    ["readonlyText", "readonlyBg", 4.5, "'Read-only demo' chip"],
+    ["danger", "bg", 4.5, "Reset demo data"],
+    ["onDanger", "dangerSolid", 4.5, "dialog 'Reset data' button"],
+    ["border", "bg", 1.3, "panel edge (decorative, opaque bg + shadow carry the shape)"],
+    ["focus", "bg", 3, "focus ring"],
+    ["control", "bg", 3, "button/dialog control borders"]
+  ],
+  "color": {
+    "light": {
+      "bg": "#FFFFFF",
+      "fg": "#1F2328",
+      "muted": "#59636E",
+      "border": "#D1D9E0",
+      "control": "#818B98",
+      "hover": "#F2F4F7",
+      "accent": "#0B57D0",
+      "focus": "#0B57D0",
+      "sampleBg": "#FFF1C7",
+      "sampleText": "#6A4200",
+      "sampleDot": "#B7791F",
+      "readonlyBg": "#E3EDFD",
+      "readonlyText": "#1A4594",
+      "danger": "#B3261E",
+      "dangerSolid": "#B3261E",
+      "onDanger": "#FFFFFF",
+      "scrim": "rgb(15 18 24 / 0.5)",
+      "shadow": "0 1px 2px rgb(15 18 24 / 0.10), 0 8px 24px rgb(15 18 24 / 0.16)"
+    },
+    "dark": {
+      "bg": "#1E232A",
+      "fg": "#E6EDF3",
+      "muted": "#A2ACB8",
+      "border": "#3A424D",
+      "control": "#7D8794",
+      "hover": "#2A3038",
+      "accent": "#86B7FF",
+      "focus": "#86B7FF",
+      "sampleBg": "#3B2F10",
+      "sampleText": "#F6D47E",
+      "sampleDot": "#E3B341",
+      "readonlyBg": "#162B4A",
+      "readonlyText": "#B0CCFF",
+      "danger": "#FF9B93",
+      "dangerSolid": "#F2706A",
+      "onDanger": "#1A0B0A",
+      "scrim": "rgb(0 0 0 / 0.6)",
+      "shadow": "0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45)"
+    }
+  },
+  "font": {
+    "family": ["system-ui", "-apple-system", "\"Segoe UI\"", "Roboto", "\"Helvetica Neue\"", "Arial", "sans-serif"],
+    "size": { "label": "0.875rem", "body": "0.875rem", "title": "1rem" },
+    "lineHeight": "1.4"
+  },
+  "size": { "target": "44px", "panel": "18.5rem", "edge": "12px", "icon": "18px" },
+  "radius": { "panel": "14px", "pill": "999px", "control": "8px" },
+  "z": { "index": "2147483000" },
+  "motion": { "duration": { "base": "160ms" }, "easing": "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+}

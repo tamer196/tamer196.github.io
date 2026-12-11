@@ -1,0 +1,101 @@
+/* <demo-badge> reference styles (PORT-49 → PORT-51).
+   In the component these rules live in the Shadow DOM stylesheet:
+   - replace ".db-host" with ":host" (tokens: ../../demo-badge-tokens.css),
+   - the component mirrors <html data-theme> onto its own [theme] attribute (MutationObserver),
+     because :host-context() is not supported in Firefox/Safari. No attribute = follow the OS. */
+
+.db-host {
+  all: initial; /* in the component: :host { all: initial } isolates inherited app styles */
+  position: fixed; z-index: var(--db-z-index);
+  inset: auto auto calc(var(--db-size-edge) + env(safe-area-inset-bottom, 0px)) calc(var(--db-size-edge) + env(safe-area-inset-left, 0px));
+  max-width: calc(100vw - 2 * var(--db-size-edge) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  font-family: var(--db-font-family); font-size: var(--db-font-size-body); line-height: var(--db-font-line-height);
+  color: var(--demo-badge-fg, var(--db-color-fg));
+  -webkit-font-smoothing: antialiased;
+}
+.db-host[placement="bottom-end"] { inset: auto calc(var(--db-size-edge) + env(safe-area-inset-right, 0px)) calc(var(--db-size-edge) + env(safe-area-inset-bottom, 0px)) auto; }
+.db-host[placement="top-end"] { inset: calc(var(--db-size-edge) + env(safe-area-inset-top, 0px)) calc(var(--db-size-edge) + env(safe-area-inset-right, 0px)) auto auto; }
+@media print { .db-host { display: none !important; } }
+
+.db *, .db *::before, .db *::after { box-sizing: border-box; }
+.db svg { width: var(--db-size-icon); height: var(--db-size-icon); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.db :focus-visible { outline: 3px solid var(--demo-badge-accent, var(--db-color-focus)); outline-offset: 2px; }
+
+/* Shared surface */
+.db-pill, .db-panel {
+  background: var(--demo-badge-bg, var(--db-color-bg));
+  color: var(--demo-badge-fg, var(--db-color-fg));
+  border: 1px solid var(--db-color-border);
+  box-shadow: var(--db-color-shadow);
+}
+
+/* ---------- Collapsed: a pill that is the expand button ---------- */
+.db-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--db-size-target); max-width: 100%; padding: 0 14px 0 12px;
+  border-radius: var(--db-radius-pill);
+  font: inherit; font-weight: 600; font-size: var(--db-font-size-label);
+  cursor: pointer; text-align: start;
+}
+.db-pill:hover { background: var(--db-color-hover); }
+.db-pill .db-chev { margin-inline-start: 2px; color: var(--db-color-muted); }
+.db[data-state="expanded"] .db-pill { display: none; }
+.db[data-state="collapsed"] .db-panel { display: none; }
+
+/* ---------- Expanded panel ---------- */
+.db-panel {
+  width: var(--db-size-panel); max-width: 100%;
+  max-height: calc(100dvh - 2 * var(--db-size-edge)); overflow: auto;
+  border-radius: var(--db-radius-panel); padding: 6px 6px 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .db-panel { animation: db-in var(--db-motion-duration-base) var(--db-motion-easing); }
+  @keyframes db-in { from { opacity: 0; transform: translateY(6px); } }
+}
+.db-head { display: flex; align-items: center; gap: 8px; padding: 0 0 0 8px; min-height: var(--db-size-target); }
+.db-title { font-weight: 600; font-size: var(--db-font-size-label); margin-inline-end: auto; }
+.db-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto;
+  padding: 3px 10px; border-radius: var(--db-radius-pill);
+  font-weight: 600; font-size: var(--db-font-size-label); white-space: nowrap;
+}
+.db-chip--sample { background: var(--db-color-sample-bg); color: var(--db-color-sample-text); }
+.db-chip--readonly { background: var(--db-color-readonly-bg); color: var(--db-color-readonly-text); }
+.db-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--db-color-sample-dot); flex: none; }
+.db-icon-btn {
+  display: inline-grid; place-items: center; width: var(--db-size-target); height: var(--db-size-target);
+  border: 0; border-radius: var(--db-radius-control); background: transparent; color: var(--db-color-muted); cursor: pointer;
+}
+.db-icon-btn:hover { background: var(--db-color-hover); color: var(--demo-badge-fg, var(--db-color-fg)); }
+.db-desc { margin: 2px 8px 6px; color: var(--db-color-muted); }
+.db-sep { height: 1px; margin: 4px 8px; background: var(--db-color-border); border: 0; }
+.db-links { list-style: none; margin: 0; padding: 0; }
+.db-links a, .db-reset {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: var(--db-size-target); padding: 8px; border-radius: var(--db-radius-control);
+  color: var(--demo-badge-accent, var(--db-color-accent)); font: inherit; font-weight: 500;
+  text-decoration: none; text-align: start;
+}
+.db-links a:hover { background: var(--db-color-hover); text-decoration: underline; text-underline-offset: 2px; }
+.db-reset { border: 0; background: transparent; color: var(--db-color-danger); cursor: pointer; }
+.db-reset:hover { background: var(--db-color-hover); }
+
+/* ---------- Reset confirm: native <dialog>, opened with showModal() ---------- */
+.db-dialog {
+  width: min(25rem, calc(100vw - 32px)); padding: 20px; border-radius: var(--db-radius-panel);
+  border: 1px solid var(--db-color-border); box-shadow: var(--db-color-shadow);
+  background: var(--db-color-bg); color: var(--db-color-fg);
+  font-family: var(--db-font-family); font-size: var(--db-font-size-body); line-height: var(--db-font-line-height);
+}
+.db-dialog::backdrop { background: var(--db-color-scrim); }
+.db-dialog h2 { margin: 0 0 8px; font-size: var(--db-font-size-title); font-weight: 700; }
+.db-dialog p { margin: 0 0 20px; color: var(--db-color-muted); }
+.db-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.db-btn {
+  min-height: var(--db-size-target); padding: 0 16px; border-radius: var(--db-radius-control);
+  font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--db-color-control);
+  background: transparent; color: var(--db-color-fg);
+}
+.db-btn:hover { background: var(--db-color-hover); }
+.db-btn--danger { background: var(--db-color-danger-solid); border-color: var(--db-color-danger-solid); color: var(--db-color-on-danger); }
+.db-btn--danger:hover { background: var(--db-color-danger-solid); filter: brightness(1.08); }
