@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import type { Portfolio } from '../data/schema';
+
+interface Props {
+  profile: Portfolio['profile'];
+}
+const { profile } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-id">
+      <strong>{profile.name}</strong>
+      <span>{profile.title}</span>
+    </div>
+    <ul class="footer-links" role="list" aria-label="Contact and profiles">
+      <li>
+        <a href={profile.github}>
+          <Icon name="git" />
+          GitHub
+        </a>
+      </li>
+      {profile.email && (
+        <li>
+          <a href={`mailto:${profile.email}`}>
+            <Icon name="mail" />
+            Email
+          </a>
+        </li>
+      )}
+      {profile.linkedin && (
+        <li>
+          <a href={profile.linkedin}>
+            <Icon name="person" />
+            LinkedIn
+          </a>
+        </li>
+      )}
+    </ul>
+    <p class="footer-copy">© 2026 {profile.name}</p>
+  </div>
+</footer>

@@ -1,0 +1,26 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../data/schema';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="projects-title">Projects</h2>
+      <p>
+        Each project runs live in the browser on GitHub Pages. Cards marked “Coming soon” switch to a live demo as each
+        one ships.
+      </p>
+    </div>
+    <ul class="cards" role="list">
+      {projects.map((p) => (
+        <ProjectCard project={p} />
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+dist
+.astro
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+# Design sources, shared templates and the pinned design tokens are not reformatted by this repo's lint.
+design
+shared
+trivy-secret.yaml
+.github
+src/styles
+*.png
+# Adopted copies of shared/ templates stay byte-identical to the canonical files.
+compose.yaml
+compose.test.yaml
+compose.prod.yaml
+scripts/pages-preview.mjs
+tests/e2e/guards.ts

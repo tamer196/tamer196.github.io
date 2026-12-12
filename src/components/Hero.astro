@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import type { Portfolio } from '../data/schema';
+
+interface Props {
+  profile: Portfolio['profile'];
+}
+const { profile } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Portfolio</p>
+      <h1 id="hero-title">{profile.name}</h1>
+      <p class="hero-title">{profile.title}</p>
+      <p class="hero-pitch">{profile.pitch}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#projects">
+          <Icon name="arrow-down" />
+          View projects
+        </a>
+        <a class="btn btn-secondary" href={profile.github}>
+          <Icon name="git" />
+          GitHub
+        </a>
+        {profile.cv && (
+          <a class="btn btn-secondary" href={profile.cv}>
+            <Icon name="download" />
+            Download CV
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

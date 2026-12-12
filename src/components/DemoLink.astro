@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  title: string;
+}
+const { href, title } = Astro.props;
+---
+
+<!-- Keep the label and the sr-only suffix on one line: whitespace between them would read "Live demo : Title". -->
+<!-- prettier-ignore -->
+<a class="btn btn-primary btn-sm" href={href}><Icon name="play" />Live demo<span class="sr-only">: {title}</span></a>

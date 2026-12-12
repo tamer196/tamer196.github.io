@@ -1,0 +1,28 @@
+---
+import type { Portfolio } from '../data/schema';
+
+interface Props {
+  skills: Portfolio['skills'];
+}
+const { skills } = Astro.props;
+---
+
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="skills-title">Skills</h2>
+    </div>
+    <ul class="skills" role="list">
+      {skills.map((g) => (
+        <li class="skill-group">
+          <h3>{g.group}</h3>
+          <ul class="tags">
+            {g.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,102 @@
+# src/data/portfolio.yaml. Edit this file only to change content. The build fails with a clear message if a rule is broken.
+# A card is "coming-soon" until its live demo exists on GitHub Pages. Switch it to "live" in the same change that ships the demo.
+profile:
+  name: Tamer Shamma
+  title: Full Stack Developer (.NET & Angular)
+  pitch: I build clean, tested, deploy-ready web apps with .NET and Angular.
+  github: https://github.com/tamer196
+  cv: # e.g. /cv/tamer-shamma-cv.pdf (file in public/cv/). Empty = hidden
+  email: # Empty = hidden
+  linkedin: # e.g. https://www.linkedin.com/in/... Empty = hidden
+meta:
+  description: >-
+    Tamer Shamma, Full Stack Developer (.NET & Angular). Eight projects that run live in the browser as each one ships, with the code one click away.
+  ogDescription: >-
+    Eight projects that run live in the browser as each one ships, with the code one click away.
+about: >-
+  I build full-stack web applications with .NET and Angular: clear APIs, maintainable front ends, and the tests, CI and Docker setup that keep them shippable. This site collects eight of my projects, from a browser arcade game to business apps and a microservices shop. Each one runs live in your browser as it ships, and its code is one click away.
+skills:
+  - group: Backend
+    items: [.NET, ASP.NET Core, EF Core, ASP.NET Identity, ABP Framework]
+  - group: Frontend
+    items: [Angular, TypeScript, PrimeNG, Vite]
+  - group: Data
+    items: [SQL Server, EF Core migrations]
+  - group: DevOps & testing
+    items: [Docker, GitHub Actions, xUnit, Vitest, Playwright]
+projects:
+  - id: neon-serpent
+    order: 1
+    title: Neon Serpent
+    pitch: A neon arcade snake game with 12 worlds and a story mode, played with mouse or touch.
+    status: coming-soon
+    demo: https://tamer196.github.io/SnakeGame/
+    repos:
+      - { label: Code, url: https://github.com/tamer196/SnakeGame }
+    tags: [TypeScript, Vite, PixiJS, Python/pygame]
+  - id: signature-demo
+    order: 2
+    title: Signature Demo
+    pitch: Draw or type a signature, export it, and sign a sample document, all in the browser.
+    status: coming-soon
+    demo: https://tamer196.github.io/signuture-demo/
+    repos:
+      - { label: Code, url: https://github.com/tamer196/signuture-demo }
+    tags: [Angular, TypeScript, signature_pad]
+  - id: employee-management
+    order: 3
+    title: Employee Management
+    pitch: An HR admin app for employees, projects and assignments, with search, paging and a dashboard.
+    status: coming-soon
+    demo: https://tamer196.github.io/employee-managment/
+    repos:
+      - { label: API, url: https://github.com/tamer196/EmployeeManagementAPI }
+      - { label: Front end, url: https://github.com/tamer196/employee-managment }
+    tags: [.NET, ASP.NET Core, EF Core, SQL Server, Angular, PrimeNG]
+  - id: bulky-angular
+    order: 4
+    title: Bulky (Angular)
+    pitch: A book shop with catalogue, cart, checkout and an admin back office, secured with JWT roles.
+    status: coming-soon
+    demo: https://tamer196.github.io/Bulky_Angular_Front/
+    repos:
+      - { label: API, url: https://github.com/tamer196/Bulky_Angular }
+      - { label: Front end, url: https://github.com/tamer196/Bulky_Angular_Front }
+    tags: [.NET, ASP.NET Identity, JWT, Angular]
+  - id: bookstore-abp
+    order: 5
+    title: BookStore (ABP)
+    pitch: A layered DDD bookstore on the ABP Framework, with permissions and an authors catalogue.
+    status: coming-soon
+    demo: https://tamer196.github.io/book-store-front/
+    repos:
+      - { label: API, url: https://github.com/tamer196/BookStore }
+      - { label: Front end, url: https://github.com/tamer196/book-store-front }
+    tags: [ABP, .NET, OpenIddict, Angular]
+  - id: bulkybooks-mvc
+    order: 6
+    title: BulkyBooks (MVC)
+    pitch: The same book shop, server-rendered with ASP.NET Core MVC and Razor.
+    status: coming-soon
+    demo: https://tamer196.github.io/BulkyBooks/
+    repos:
+      - { label: Code, url: https://github.com/tamer196/BulkyBooks }
+    tags: [.NET, ASP.NET Core MVC, Identity, EF Core]
+  - id: reportingtool
+    order: 7
+    title: ReportingTool
+    pitch: Build report templates by drag and drop, run them on demand or on a schedule, and keep the results.
+    status: coming-soon
+    demo: https://tamer196.github.io/ReportingTool/
+    repos:
+      - { label: Code, url: https://github.com/tamer196/ReportingTool }
+    tags: [.NET, Angular, SQL Server]
+  - id: eshop-microservices
+    order: 8
+    title: EShop Microservices
+    pitch: An online shop split into Catalog, Basket and Ordering services behind an API gateway.
+    status: coming-soon
+    demo: https://tamer196.github.io/EShopMicroservices/
+    repos:
+      - { label: Code, url: https://github.com/tamer196/EShopMicroservices }
+    tags: [.NET, microservices, Docker, Angular]
