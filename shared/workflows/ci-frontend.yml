@@ -1,4 +1,4 @@
-# shared: ci-frontend v1.0.0 (tamer196/tamer196.github.io/shared)
+# shared: ci-frontend v1.0.1 (tamer196/tamer196.github.io/shared)
 # Copy to .github/workflows/ci.yml. Edit the env block and the first job's name only.
 # Hardening (ADR-013): no pull_request_target/workflow_run with PR code; no ${{ github.event.* }} in run:;
 # actions pinned to verified SHAs; persist-credentials: false; npm ci --ignore-scripts.
