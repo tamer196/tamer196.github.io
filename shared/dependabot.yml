@@ -1,4 +1,4 @@
-# shared: dependabot v1.0.0 (tamer196/tamer196.github.io/shared)
+# shared: dependabot v1.0.1 (tamer196/tamer196.github.io/shared)
 version: 2
 updates:
   - package-ecosystem: github-actions

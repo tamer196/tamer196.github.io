@@ -1,0 +1,38 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  name: string;
+  /** Show the in-page section nav (home page only). */
+  nav?: boolean;
+}
+const { name, nav = false } = Astro.props;
+const home = nav ? '#top' : '/';
+---
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href={home}>
+      <span class="wordmark-mark" aria-hidden="true">
+        TS
+      </span>
+      {name}
+    </a>
+    {nav && (
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li>
+            <a href="#about">About</a>
+          </li>
+          <li>
+            <a href="#skills">Skills</a>
+          </li>
+          <li>
+            <a href="#projects">Projects</a>
+          </li>
+        </ul>
+      </nav>
+    )}
+    <ThemeToggle />
+  </div>
+</header>

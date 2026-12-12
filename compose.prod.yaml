@@ -1,0 +1,20 @@
+# shared: compose.prod.yaml v1.0.1 (tamer196/tamer196.github.io/shared)
+# compose.prod.yaml (production-like: the built site served by non-root nginx, like GitHub Pages).
+# Run: docker compose -f compose.prod.yaml up --build   then open http://localhost:3000/
+# Stop with: docker compose -f compose.prod.yaml down
+services:
+  web:
+    build:
+      context: .
+      args:
+        BUILD_DIR: dist
+        BASE_PATH: /
+    image: tamer196-github-io-web:local
+    ports:
+      - "${WEB_PORT:-3000}:8080"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: "0.50"

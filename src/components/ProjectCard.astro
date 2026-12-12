@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import CodeLink from './CodeLink.astro';
+import DemoLink from './DemoLink.astro';
+import type { Project } from '../data/schema';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const titleId = `${project.id}-title`;
+---
+
+<li>
+  <article class="card" aria-labelledby={titleId}>
+    <!-- Designed placeholder, no image request. Same 16:10 box the screenshot will use (PORT-13), so nothing shifts. -->
+    <div class="card-media card-media--placeholder" aria-hidden="true">
+      <span>{project.title}</span>
+    </div>
+    <div class="card-body">
+      <h3 class="card-title" id={titleId}>
+        {project.title}
+      </h3>
+      <p class="card-pitch">{project.pitch}</p>
+      <ul class="tags" aria-label="Tech stack">
+        {project.tags.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="card-actions">
+      {project.status === 'live' && project.demo ? (
+        <DemoLink href={project.demo} title={project.title} />
+      ) : (
+        <span class="status-soon">
+          <Icon name="clock" />
+          Coming soon
+        </span>
+      )}
+      <span class="card-code">
+        {project.repos.map((r) => (
+          <CodeLink repo={r} repoCount={project.repos.length} title={project.title} />
+        ))}
+      </span>
+    </div>
+  </article>
+</li>

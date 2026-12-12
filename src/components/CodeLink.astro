@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import { codeLinkLabel } from '../data/schema';
+import type { Project } from '../data/schema';
+
+interface Props {
+  repo: Project['repos'][number];
+  repoCount: number;
+  title: string;
+}
+const { repo, repoCount, title } = Astro.props;
+---
+
+<!-- Keep the label and the sr-only suffix on one line: whitespace between them would read "Code : Title". -->
+<!-- prettier-ignore -->
+<a class="btn btn-secondary btn-sm" href={repo.url}><Icon name="code" />{codeLinkLabel(repo.label, repoCount)}<span class="sr-only">: {title}</span></a>

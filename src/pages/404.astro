@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { loadPortfolio } from '../data/schema';
+
+const data = await loadPortfolio();
+const { profile } = data;
+---
+
+<Base title={`Page not found · ${profile.name}`} description={data.meta.description} noindex>
+  <Header name={profile.name} />
+  <main id="main" tabindex="-1" class="notfound">
+    <div class="container">
+      <p class="notfound-code" aria-hidden="true">
+        404
+      </p>
+      <h1>Page not found</h1>
+      <p>This address doesn’t match a page or a project demo. The link may be out of date or have a typo.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/">
+          <Icon name="arrow-left" />
+          Back to the portfolio
+        </a>
+        <a class="btn btn-secondary" href="/#projects">
+          Browse the projects
+        </a>
+      </div>
+    </div>
+  </main>
+  <Footer profile={profile} />
+</Base>

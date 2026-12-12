@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="icon-btn theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme">
+  <Icon name="sun" class="icon-sun" />
+  <Icon name="moon" class="icon-moon" />
+</button>
+
+<script>
+  // Theme toggle (UX Spec §4). The pre-paint script in Base.astro has already set data-theme.
+  const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const root = document.documentElement;
+  if (button) {
+    const sync = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    sync();
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      root.style.colorScheme = next;
+      try {
+        localStorage.setItem('portfolio:theme', next);
+      } catch {
+        // Storage blocked: the choice still applies for this session.
+      }
+      sync();
+    });
+  }
+</script>

@@ -1,4 +1,4 @@
-# shared: compose.test.yaml v1.0.0 (tamer196/tamer196.github.io/shared)
+# shared: compose.test.yaml v1.0.1 (tamer196/tamer196.github.io/shared)
 # compose.test.yaml (exits with the test result)
 services:
   test:

@@ -1,0 +1,81 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Icons from '../components/Icons.astro';
+import SkipLink from '../components/SkipLink.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Used for og:description; defaults to description. */
+  ogDescription?: string;
+  /** 404 and other pages that must not be indexed. */
+  noindex?: boolean;
+  /** Canonical URL path (omit on noindex pages). */
+  canonicalPath?: string;
+  bodyId?: string;
+}
+const { title, description, ogDescription = description, noindex = false, canonicalPath, bodyId } = Astro.props;
+const site = 'https://tamer196.github.io';
+const canonical = canonicalPath === undefined ? undefined : new URL(canonicalPath, site).href;
+const ogImage = `${site}/og-image.png`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {!noindex && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={ogDescription} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content="Tamer Shamma, Full Stack Developer (.NET and Angular). tamer196.github.io"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={ogDescription} />
+        <meta name="twitter:image" content={ogImage} />
+      </>
+    )}
+    <Font cssVariable="--font-loaded-display" preload />
+    <Font cssVariable="--font-loaded-body" preload />
+    <!-- Theme: runs before first paint so there is no flash. Reads storage as untrusted input (allow-list, try/catch). -->
+    <script is:inline>
+      (() => {
+        let t;
+        try {
+          t = localStorage.getItem('portfolio:theme');
+        } catch {
+          // Storage blocked: fall back to the OS setting.
+        }
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        const d = document.documentElement;
+        d.dataset.theme = t;
+        d.style.colorScheme = t;
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body id={bodyId}>
+    <Icons />
+    <SkipLink />
+    <slot />
+  </body>
+</html>

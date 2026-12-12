@@ -35,7 +35,7 @@ const headers = [
 ];
 
 describe('versioned copies', () => {
-  it('shared/VERSION is 1.0.0', () => assert.equal(version, '1.0.0'));
+  it('shared/VERSION is a semantic version', () => assert.match(version, /^\d+\.\d+\.\d+$/));
 
   for (const [file, name] of headers) {
     it(`${file} starts with its "shared:" header (only a shebang or syntax directive may precede it)`, () => {
