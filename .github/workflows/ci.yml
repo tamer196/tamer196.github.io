@@ -1,0 +1,47 @@
+# CI of tamer196.github.io (the canonical shared/ templates). The portfolio site's own jobs
+# (Front end, Security scan, Deploy to GitHub Pages) are added by PORT-11 from shared/workflows/ci-frontend.yml.
+# Hardening (ADR-013): actions pinned to verified SHAs, persist-credentials: false, no pull_request_target.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Pinned by tag and digest, like the Trivy image.
+  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+jobs:
+  shared-templates:
+    name: Shared templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: actionlint (shared workflows and this repo's own)
+        run: docker run --rm -v "$PWD:/repo" -w /repo "$ACTIONLINT_IMAGE" -color shared/workflows/*.yml .github/workflows/*.yml
+
+      - name: Template checks, pages-preview and CSP guard tests (node --test)
+        run: node --test "shared/tests/*.test.mjs"
+
+      - name: Custom Trivy secret rules (fixtures created by the test)
+        run: bash shared/tests/trivy-secret.sh
+
+      - name: Static-site Docker pattern (fixture site, BASE_PATH=/demo/)
+        run: bash shared/tests/static-docker.sh

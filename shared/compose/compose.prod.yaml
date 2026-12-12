@@ -1,0 +1,19 @@
+# shared: compose.prod.yaml v1.0.0 (tamer196/tamer196.github.io/shared)
+# compose.prod.yaml (production-like). Run: docker compose -f compose.prod.yaml up --build
+# then open http://localhost:3020/signuture-demo/ . Stop with: docker compose -f compose.prod.yaml down
+services:
+  web:
+    build:
+      context: .
+      args:
+        BUILD_DIR: dist/signuture-demo/browser
+        BASE_PATH: /signuture-demo/
+    image: signuture-demo-web:local
+    ports:
+      - "${WEB_PORT:-3020}:8080"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: "0.50"

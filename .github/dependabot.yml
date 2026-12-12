@@ -1,0 +1,10 @@
+# shared: dependabot v1.0.0 (tamer196/tamer196.github.io/shared)
+# Adopted copy. This repo has no package.json, Dockerfile or compose file yet, so only github-actions is kept.
+# PORT-11 (the portfolio site) adds the npm, docker and docker-compose entries from shared/dependabot.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }   # same 7-day cooldown as npm; security updates are not delayed
+    groups: { actions: { patterns: ["*"] } }

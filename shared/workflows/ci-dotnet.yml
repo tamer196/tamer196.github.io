@@ -1,0 +1,173 @@
+# shared: ci-dotnet v1.0.0 (tamer196/tamer196.github.io/shared)
+# Hardening (ADR-013): see Shared Patterns §2 (also in the header of ci-frontend.yml). Publishing follows ADR-015 (push once by digest, scan, then tag latest).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SOLUTION: EmployeeManagement.slnx
+  DOCKERFILE: src/EmployeeManagement.Api/Dockerfile
+  IMAGE: ghcr.io/tamer196/employeemanagementapi        # ghcr.io/tamer196/<repo name in lowercase>
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  TRIVY_IMAGE: aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+
+jobs:
+  backend:
+    name: Services (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore (NuGet audit fails CI on a vulnerable package)
+        run: dotnet restore "$SOLUTION"
+      - name: Lint (formatting, style, naming)
+        run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+      - name: Build (warnings are errors via Directory.Build.props)
+        run: dotnet build "$SOLUTION" --configuration Release --no-restore
+      - name: Test (unit, integration with Testcontainers, OpenAPI contract test, fail-closed tests)
+        run: >
+          dotnet test --solution "$SOLUTION" --configuration Release --no-build
+          --results-directory TestResults --report-trx
+          --coverage --coverage-output-format cobertura
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dotnet-test-results
+          path: TestResults/
+          retention-days: 14
+
+  security:
+    name: Security scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Custom secret rules present (SEC-03)
+        run: test -f trivy-secret.yaml || { echo "::error::trivy-secret.yaml missing at the repo root (copy it from shared/)"; exit 1; }
+
+      - name: Scan repository (vulnerabilities, secrets incl. custom .NET rules, misconfigurations)
+        run: >
+          docker run --rm -v "$PWD:/repo" -w /repo "$TRIVY_IMAGE"
+          fs --scanners vuln,secret,misconfig --secret-config trivy-secret.yaml
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress .
+      - name: Build image
+        run: docker build --file "$DOCKERFILE" --tag api:ci .
+      - name: Scan image
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE"
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress api:ci
+
+  docs:
+    name: API docs site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --prefix docs-site
+      - name: Assemble the site (self-hosted Redoc, no CDN)
+        run: |
+          mkdir -p _site
+          cp docs-site/index.html docs-site/init.js docs-site/demo-badge.js _site/
+          cp docs-site/node_modules/redoc/bundles/redoc.standalone.js _site/
+          cp docs/api/openapi.yaml _site/
+          cp _site/index.html _site/404.html
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch }}
+    needs: [backend, security, docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  publish:
+    name: Publish image
+    if: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch }}
+    needs: [backend, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: type=sha
+      - id: push
+        name: Build once and push sha-<short> (provenance + SBOM)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: mode=max
+          sbom: true
+      - name: Scan the pushed digest (latest moves only if this passes)
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TRIVY_USERNAME: ${{ github.actor }}          # works while a new package is still private (RA-2)
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD "$TRIVY_IMAGE"
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE@$DIGEST"
+      - name: Point latest at the scanned digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
