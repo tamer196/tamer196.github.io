@@ -14,17 +14,33 @@ const urlStartingWith = (prefix: string) =>
 const nonEmpty = z.string().trim().min(1, 'must not be empty');
 const kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be kebab-case');
 
-const profileSchema = z.object({
-  name: nonEmpty,
-  title: nonEmpty,
-  pitch: nonEmpty,
-  github: z.url().refine((u) => u.startsWith(GITHUB_PREFIX) || u === 'https://github.com/tamer196', {
-    message: `must be the owner's GitHub profile (${GITHUB_PREFIX}…)`,
-  }),
-  cv: optional(z.string().startsWith('/cv/', 'must start with /cv/ (file in public/cv/)')),
-  email: optional(z.email()),
-  linkedin: optional(z.string().startsWith('https://www.linkedin.com/', 'must start with https://www.linkedin.com/')),
-});
+const profileSchema = z
+  .object({
+    name: nonEmpty,
+    title: nonEmpty,
+    pitch: nonEmpty,
+    github: z.url().refine((u) => u.startsWith(GITHUB_PREFIX) || u === 'https://github.com/tamer196', {
+      message: `must be the owner's GitHub profile (${GITHUB_PREFIX}…)`,
+    }),
+    // File name inside src/assets/profile/ (resolved at build time, a missing file fails the build). Empty = hidden.
+    photo: optional(
+      z
+        .string()
+        .regex(
+          /^[\w.-]+\.(jpe?g|png|webp|avif)$/i,
+          'must be a file name in src/assets/profile/ (jpg, png, webp or avif)',
+        ),
+    ),
+    photoAlt: optional(nonEmpty),
+    cv: optional(z.string().startsWith('/cv/', 'must start with /cv/ (file in public/cv/)')),
+    email: optional(z.email()),
+    linkedin: optional(z.string().startsWith('https://www.linkedin.com/', 'must start with https://www.linkedin.com/')),
+  })
+  .superRefine((p, ctx) => {
+    if (p.photo && !p.photoAlt) {
+      ctx.addIssue({ code: 'custom', path: ['photoAlt'], message: 'photoAlt is required when photo is set' });
+    }
+  });
 
 const repoSchema = z.object({
   label: z.enum(['Code', 'API', 'Front end']),

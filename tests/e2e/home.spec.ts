@@ -141,3 +141,49 @@ test.describe('home page', () => {
     });
   }
 });
+
+test.describe('hero, about and skills (PORT-12)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('hero shows the name, title, pitch and a GitHub link that opens in a new tab safely', async ({ page }) => {
+    const hero = page.locator('section.hero');
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Tamer Shamma');
+    await expect(hero.locator('.hero-title')).toHaveText('Full Stack Developer (.NET & Angular)');
+    await expect(hero.locator('.hero-pitch')).toHaveText(
+      'I build clean, tested, deploy-ready web apps with .NET and Angular.',
+    );
+    const github = hero.getByRole('link', { name: /^GitHub/ });
+    await expect(github).toHaveAttribute('href', 'https://github.com/tamer196');
+    await expect(github).toHaveAttribute('target', '_blank');
+    await expect(github).toHaveAttribute('rel', 'noopener');
+  });
+
+  test('about is first person and skills are grouped', async ({ page }) => {
+    await expect(page.locator('#about .prose')).toContainText('I build full-stack web applications');
+    const groups = page.locator('#skills .skill-group');
+    await expect(groups.locator('h3')).toHaveText(['Backend', 'Frontend', 'Data', 'DevOps & testing']);
+    await expect(groups.first().locator('.tags li')).toContainText(['.NET', 'ASP.NET Core']);
+  });
+
+  test('never uses a pronoun for the owner', async ({ page }) => {
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    expect(text).not.toMatch(/\b(he|him|his|she|her|hers)\b/);
+  });
+
+  test('with every slot empty there is no photo, CV, email or LinkedIn anywhere', async ({ page }) => {
+    await expect(page.locator('.hero-photo, section.hero img, footer img')).toHaveCount(0);
+    await expect(page.locator('section.hero')).not.toHaveClass(/hero--photo/);
+    await expect(page.locator('a[href^="mailto:"], a[href*="linkedin.com"], a[href^="/cv/"]')).toHaveCount(0);
+    await expect(page.getByText(/linkedin|download cv|email/i)).toHaveCount(0);
+    // Only the GitHub profile in the footer.
+    await expect(page.getByRole('list', { name: 'Contact and profiles' }).getByRole('link')).toHaveText(['GitHub']);
+  });
+
+  test('hero without a photo still has its single-column layout, text first', async ({ page }) => {
+    const box = await page.locator('.hero-text').boundingBox();
+    expect(box?.width).toBeGreaterThan(200);
+    await expect(page.getByRole('link', { name: 'View projects' })).toBeVisible();
+  });
+});

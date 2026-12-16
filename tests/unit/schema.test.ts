@@ -17,6 +17,8 @@ describe('portfolio.yaml (the real data file)', () => {
   });
 
   it('keeps the optional personal slots empty (hidden) in wave 1', () => {
+    expect(data.profile.photo).toBeUndefined();
+    expect(data.profile.photoAlt).toBeUndefined();
     expect(data.profile.cv).toBeUndefined();
     expect(data.profile.email).toBeUndefined();
     expect(data.profile.linkedin).toBeUndefined();
@@ -123,6 +125,18 @@ describe('validation rules (System Design §5.4)', () => {
     const d4 = base();
     Object.assign(d4.profile, { email: 'a@b.dev', linkedin: 'https://www.linkedin.com/in/x', cv: '/cv/x.pdf' });
     expect(load(d4).profile.email).toBe('a@b.dev');
+  });
+
+  it('rule 5: photo needs alt text and must be an image file name', () => {
+    const d = base();
+    d.profile.photo = 'tamer.jpg';
+    failsWith(d, 'photoAlt is required when photo is set');
+    const d2 = base();
+    Object.assign(d2.profile, { photo: '../secret.txt', photoAlt: 'x' });
+    failsWith(d2, /profile\.photo/);
+    const d3 = base();
+    Object.assign(d3.profile, { photo: 'tamer.jpg', photoAlt: 'Portrait of Tamer Shamma' });
+    expect(load(d3).profile.photo).toBe('tamer.jpg');
   });
 
   it('rule 7: any number of cards is allowed (the "8 cards" rule is content, checked by E2E)', () => {
