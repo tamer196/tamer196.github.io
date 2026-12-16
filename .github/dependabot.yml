@@ -23,7 +23,7 @@ updates:
     directory: /
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
-    ignore:   # repo-local (PORT-61): stay on the Node 24 LTS line (ADR-005: Angular 22 supports Node ^22.22.3 or ^24.15)
+    ignore:   # repo-local (PORT-61): stay on the Node 24 LTS line (ADR-001, ADR-005)
       - dependency-name: node
         update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose   # images in compose files; wave 2: the pinned sha-* API tags (SEC-12, SEC-15)
