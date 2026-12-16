@@ -5,6 +5,8 @@ profile:
   title: Full Stack Developer (.NET & Angular)
   pitch: I build clean, tested, deploy-ready web apps with .NET and Angular.
   github: https://github.com/tamer196
+  photo: # e.g. tamer.jpg (file in src/assets/profile/, square, at least 480 px). Empty = hidden
+  photoAlt: # Required when photo is set, e.g. "Portrait of Tamer Shamma"
   cv: # e.g. /cv/tamer-shamma-cv.pdf (file in public/cv/). Empty = hidden
   email: # Empty = hidden
   linkedin: # e.g. https://www.linkedin.com/in/... Empty = hidden

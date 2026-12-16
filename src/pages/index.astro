@@ -7,9 +7,11 @@ import Skills from '../components/Skills.astro';
 import Projects from '../components/Projects.astro';
 import Footer from '../components/Footer.astro';
 import { loadPortfolio } from '../data/schema';
+import { resolveProfilePhoto } from '../data/photo';
 
 const data = await loadPortfolio();
 const { profile } = data;
+const photo = resolveProfilePhoto(profile.photo);
 ---
 
 <Base
@@ -21,7 +23,7 @@ const { profile } = data;
 >
   <Header name={profile.name} nav />
   <main id="main" tabindex="-1">
-    <Hero profile={profile} />
+    <Hero profile={profile} photo={photo} />
     <About text={data.about} />
     <Skills skills={data.skills} />
     <Projects projects={data.projects} />
