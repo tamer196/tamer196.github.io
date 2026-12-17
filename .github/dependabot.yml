@@ -13,13 +13,25 @@ updates:
     open-pull-requests-limit: 3
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    # Repo-local (PORT-61): majors are planned tasks (ADR-005), so Dependabot must not propose them.
+    ignore:
+      - dependency-name: "@types/node"   # follows the Node 24 LTS line (ADR-001, ADR-005); change it with the image
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript      # 7.x is outside the peer range of typescript-eslint (<6.1) and @astrojs/check (^5 || ^6)
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    ignore:   # repo-local (PORT-61): stay on the Node 24 LTS line (ADR-001, ADR-005)
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose   # images in compose files; wave 2: the pinned sha-* API tags (SEC-12, SEC-15)
     directory: /
     schedule: { interval: monthly }
+    ignore:   # repo-local (PORT-61): same Node line as the Dockerfile
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
   # .NET repos only:
   # - package-ecosystem: nuget
   #   directory: /
