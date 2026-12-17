@@ -33,7 +33,9 @@ projects:
     order: 1
     title: Neon Serpent
     pitch: A neon arcade snake game with 12 worlds and a story mode, played with mouse or touch.
-    status: coming-soon
+    status: live
+    screenshot: neon-serpent.png
+    screenshotAlt: The Neon Serpent title screen, a glowing neon title over a synthwave grid, with Play, Levels, How to play and Settings buttons.
     demo: https://tamer196.github.io/SnakeGame/
     repos:
       - { label: Code, url: https://github.com/tamer196/SnakeGame }
