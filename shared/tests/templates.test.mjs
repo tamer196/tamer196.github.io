@@ -50,6 +50,20 @@ describe('versioned copies', () => {
   }
 });
 
+describe('demo-badge (PORT-51): own version, header in every file', () => {
+  const header = /shared: demo-badge v(\d+\.\d+\.\d+) \(tamer196\/tamer196\.github\.io\/shared\)/;
+  const files = ['demo-badge/demo-badge.js', 'demo-badge/demo-badge.test.js', 'demo-badge/README.md'];
+
+  it('the component starts with its "shared:" header (it is versioned apart from the templates)', () => {
+    assert.match(read(files[0]).split('\n')[0], header);
+  });
+
+  it('every file of the component carries the same version as the component', () => {
+    const version = read(files[0]).match(header)[1];
+    for (const f of files) assert.equal(read(f).match(header)?.[1], version, f);
+  });
+});
+
 describe('workflows: pinning and hardening (ADR-013)', () => {
   for (const file of allWorkflows) {
     const text = readFileSync(file, 'utf8');

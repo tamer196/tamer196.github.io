@@ -24,6 +24,7 @@ Each project repo is meant to be readable on its own: a visitor opening `.github
 | `docker/static-site.Dockerfile`, `docker/nginx.conf.template` | Multi-stage static site image: non-root nginx on 8080, serves `BASE_PATH`, `404.html` with status 404 |
 | `compose/compose.yaml`, `compose.test.yaml`, `compose.prod.yaml` | Development, test and production-like Compose templates |
 | `dependabot.yml`, `pull_request_template.md` | Dependency update policy (monthly, grouped, 7-day cooldown) and the PR checklist |
+| `demo-badge/demo-badge.js`, `README.md`, `demo-badge.test.js` | The `<demo-badge>` Web Component (cross-links, "Demo · sample data", Reset): one dependency-free ES module with its own version (`shared: demo-badge v1.0.0`), usage per stack and Vitest + jsdom tests. Copy the `.js` file into each demo's static assets (ADR-004). See [`demo-badge/README.md`](demo-badge/README.md) |
 | `tests/` | Tests for the templates themselves. They run in this repo's CI and are **not** copied into other repos |
 
 ## How to adopt
