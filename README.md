@@ -53,6 +53,18 @@ Project cards: each `projects` entry takes an optional `screenshot` (file name i
 
 This site owns the **root** of `tamer196.github.io`. Every project repo owns its own `/<repo>/`, so the build must never emit a top-level file or folder named like a repository. `scripts/check-reserved-paths.mjs` runs after the build and fails on anything outside an allow-list (`index.html`, `404.html`, `_astro/`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `apple-touch-icon.png`, `og-image.png`, `cv/`, `projects/`). The root `404.html` only answers paths no project site owns, so it cannot hide a project site.
 
+## Quality bar (PORT-14)
+
+- **Theme**: first visit follows the OS (`prefers-color-scheme`); a pre-paint script in `<head>` sets `data-theme` so there is no flash. The toggle stores only `light` or `dark` under `portfolio:theme` in `localStorage` (read through an allow-list; no cookies, nothing is written until the visitor chooses).
+- **Accessibility**: WCAG 2.2 AA. Contrast is verified by `node design/tools/build-tokens.mjs --check`; axe-core, keyboard-path, focus-ring, reduced-motion and 44 px target checks run in `tests/e2e/quality.spec.ts` at 360 to 1920 px in both themes.
+- **Lighthouse**: Performance, Accessibility, Best Practices and SEO must each score at least 90, in mobile and desktop mode (median of 5 runs, `lighthouserc.mobile.json` and `lighthouserc.desktop.json`). CI runs it after the E2E step, so a regression fails the pull request. Locally, after `npm run build:pages`:
+
+  ```bash
+  npm run lighthouse   # reports land in .lighthouseci/ (git-ignored)
+  # In Docker (the Playwright image ships Chromium):
+  docker compose -f compose.test.yaml run --rm test sh -c "npm ci --ignore-scripts && npm run build:pages && npm run lighthouse"
+  ```
+
 ## Credits
 
 Fonts: [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [Inter](https://rsms.me/inter/), both SIL Open Font License 1.1, delivered through [Fontsource](https://fontsource.org). Icons are original SVGs drawn for this project.
