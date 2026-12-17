@@ -1,5 +1,6 @@
 ---
 import ProjectCard from './ProjectCard.astro';
+import { resolveProjectScreenshot } from '../data/screenshots';
 import type { Project } from '../data/schema';
 
 interface Props {
@@ -19,7 +20,7 @@ const { projects } = Astro.props;
     </div>
     <ul class="cards" role="list">
       {projects.map((p) => (
-        <ProjectCard project={p} />
+        <ProjectCard project={p} screenshot={resolveProjectScreenshot(p.screenshot)} />
       ))}
     </ul>
   </div>

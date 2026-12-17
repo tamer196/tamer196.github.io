@@ -57,9 +57,26 @@ const projectSchema = z
     // A coming-soon card may carry a demo URL; it is not rendered as a link until the card is live.
     demo: optional(urlStartingWith(PAGES_PREFIX)),
     repos: z.array(repoSchema).min(1).max(2),
+    // File name inside src/assets/projects/ (1600x1000, 16:10). Empty = designed placeholder, no image request.
+    screenshot: optional(
+      z
+        .string()
+        .regex(
+          /^[\w.-]+\.(jpe?g|png|webp|avif)$/i,
+          'must be a file name in src/assets/projects/ (jpg, png, webp or avif)',
+        ),
+    ),
+    screenshotAlt: optional(nonEmpty),
     tags: z.array(nonEmpty).min(1),
   })
   .superRefine((p, ctx) => {
+    if (p.screenshot && !p.screenshotAlt) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['screenshotAlt'],
+        message: 'screenshotAlt is required when screenshot is set',
+      });
+    }
     if (p.status === 'live' && !p.demo) {
       ctx.addIssue({ code: 'custom', path: ['demo'], message: 'a live project needs a demo URL' });
     }
