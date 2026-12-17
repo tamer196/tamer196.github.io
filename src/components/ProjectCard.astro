@@ -1,4 +1,6 @@
 ---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import CodeLink from './CodeLink.astro';
 import DemoLink from './DemoLink.astro';
@@ -6,17 +8,35 @@ import type { Project } from '../data/schema';
 
 interface Props {
   project: Project;
+  /** Resolved `project.screenshot`. Absent = the designed placeholder (no image request). */
+  screenshot?: ImageMetadata;
 }
-const { project } = Astro.props;
+const { project, screenshot } = Astro.props;
 const titleId = `${project.id}-title`;
+// No screenshot: a designed placeholder with no image request, in the same 16:10 box, so nothing shifts when one arrives.
 ---
 
 <li>
   <article class="card" aria-labelledby={titleId}>
-    <!-- Designed placeholder, no image request. Same 16:10 box the screenshot will use (PORT-13), so nothing shifts. -->
-    <div class="card-media card-media--placeholder" aria-hidden="true">
-      <span>{project.title}</span>
-    </div>
+    {screenshot ? (
+      <div class="card-media">
+        <Picture
+          src={screenshot}
+          alt={project.screenshotAlt ?? ''}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 64rem) 22rem, (min-width: 40rem) calc(50vw - 3rem), calc(100vw - 2.5rem)"
+          width={1600}
+          height={1000}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    ) : (
+      <div class="card-media card-media--placeholder" aria-hidden="true">
+        <span>{project.title}</span>
+      </div>
+    )}
     <div class="card-body">
       <h3 class="card-title" id={titleId}>
         {project.title}

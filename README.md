@@ -45,6 +45,8 @@ npm run e2e           # Playwright against dist/ through the GitHub Pages emulat
 
 Edit [`src/data/portfolio.yaml`](src/data/portfolio.yaml) only. Empty optional values (`cv`, `email`, `linkedin`) are hidden. When a project's demo is live, set its `status` to `live` in the same pull request that ships the demo; keep the About text and meta description true at every release (never claim that all projects run live while a card says **Coming soon**).
 
+Project cards: each `projects` entry takes an optional `screenshot` (file name in `src/assets/projects/`, 16:10, source 1600x1000 PNG or JPG) with a required `screenshotAlt`. The build makes AVIF and WebP at 480, 800 and 1200 px. Without a screenshot the card shows a designed placeholder with the title. A missing or non-16:10 file fails the build. To add a card, add an entry with the next free `order`; to switch one, set `status: live` (needs `demo`, a `https://tamer196.github.io/<repo>/` URL). No code change is needed.
+
 ## Deployment and root paths
 
 `.github/workflows/ci.yml` builds, lints, tests and scans on every pull request. On a push to `main` it also deploys with `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages`; a failing build blocks the deploy.

@@ -182,7 +182,8 @@ a:hover { color: var(--color-accent-hover); text-decoration-thickness: 2px; }
 }
 :root[data-theme="dark"] .card { box-shadow: none; }
 .card-media { aspect-ratio: 16 / 10; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); }
-.card-media img { width: 100%; height: 100%; object-fit: cover; }
+.card-media picture { display: block; width: 100%; height: 100%; }
+.card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Missing screenshot: CSS-only placeholder, no image request, hidden from AT. */
 .card-media--placeholder {
   display: grid; place-items: center; position: relative;

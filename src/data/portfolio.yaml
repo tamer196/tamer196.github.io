@@ -26,6 +26,8 @@ skills:
     items: [SQL Server, EF Core migrations]
   - group: DevOps & testing
     items: [Docker, GitHub Actions, xUnit, Vitest, Playwright]
+# Optional per project: screenshot (file name in src/assets/projects/, 16:10, source 1600x1000) and screenshotAlt (required with it).
+# No screenshot = a designed placeholder with the title. A live card needs demo (https://tamer196.github.io/<repo>/).
 projects:
   - id: neon-serpent
     order: 1
