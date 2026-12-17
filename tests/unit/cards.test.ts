@@ -13,6 +13,12 @@ const shot = { src: '/_astro/neon.hash.png', width: 1600, height: 1000, format: 
 /** The real data file, optionally edited the way a developer would edit it (data only, no code change). */
 const projectsWith = (edit: (doc: Doc) => void = () => {}) => {
   const doc: Doc = parse(portfolioYaml);
+  // Start from a fixed baseline so the tests do not depend on which cards the data file has switched to live (PORT-19).
+  for (const p of doc.projects) {
+    p.status = 'coming-soon';
+    delete p.screenshot;
+    delete p.screenshotAlt;
+  }
   edit(doc);
   return parsePortfolio(stringify(doc)).projects;
 };

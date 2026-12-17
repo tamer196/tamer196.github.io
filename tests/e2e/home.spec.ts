@@ -50,12 +50,14 @@ test.describe('home page', () => {
     await expect(page.getByRole('heading', { level: 3, name: 'Neon Serpent' })).toBeVisible();
   });
 
-  test('coming-soon cards have a text label, not a demo link', async ({ page }) => {
-    await expect(page.locator('.status-soon')).toHaveCount(8);
+  test('Neon Serpent is live with a screenshot; the other cards say Coming soon', async ({ page }) => {
+    const live = page.getByRole('link', { name: /^Live demo ?: Neon Serpent$/ });
+    await expect(live).toHaveAttribute('href', 'https://tamer196.github.io/SnakeGame/');
+    await expect(page.locator('article.card img[alt^="The Neon Serpent title screen"]')).toHaveCount(1);
+    await expect(page.locator('.status-soon')).toHaveCount(7);
     await expect(page.locator('.status-soon').first()).toHaveText('Coming soon');
-    await expect(page.getByRole('link', { name: /^Live demo/ })).toHaveCount(0);
-    // Links to unfinished demos would be broken pages: none may be rendered.
-    await expect(page.locator('a[href^="https://tamer196.github.io/"]')).toHaveCount(0);
+    // Links to unfinished demos would be broken pages: only the live card may link to a project site.
+    await expect(page.locator('a[href^="https://tamer196.github.io/"]')).toHaveCount(1);
   });
 
   test('code links have accessible names', async ({ page }) => {
