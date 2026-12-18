@@ -3,7 +3,7 @@
 
 One framework-agnostic Web Component for every demo of the portfolio. It shows the FR-21 cross-links (back to the portfolio, source code, API docs, live demo) and, in demo-mode apps, the FR-16 "Demo · sample data" label with **Reset demo data**.
 
-* **One file:** [`demo-badge.js`](demo-badge.js), an ES module with no dependencies, Shadow DOM, at most 6 KB minified. Version in its first line (`shared: demo-badge v1.0.0`).
+* **One file:** [`demo-badge.js`](demo-badge.js), an ES module with no dependencies, Shadow DOM, at most 4.5 KiB gzipped (level 9, ADR-016; the test also logs the raw minified size). Version in its first line (`shared: demo-badge v1.0.0`).
 * **No CSP allowance needed** (ADR-014, SEC-11): styles are a constructable stylesheet (`shadowRoot.adoptedStyleSheets`). There is no `<style>` element and no `style=""` attribute, so no `style-src` hash or `'unsafe-inline'` is required on any stack. It makes no network requests and sets no cookies.
 * **Design:** Paca Docs › 04 Design › *Demo Badge Spec*; reference states in [`design/prototype/demo-badge/`](../../design/prototype/demo-badge/index.html).
 * **Not used by** Neon Serpent (links in its menus) and Signature Demo (links in the app's own header and footer, because a corner panel would cover the touch signing pad).

@@ -575,12 +575,10 @@ describe('accessibility and isolation (markup and stylesheet)', () => {
 });
 
 describe('size budget (AC "Small and private")', () => {
-  // PENDING the architect's decision on the budget (PORT-51 thread): the AC says 6 KB minified, the specified design
-  // needs about 7.9 KB minified, 3.6 KB gzipped. Both limits are checked here; adjust them to the decision.
-  const MINIFIED_MAX = 8192;
-  const GZIPPED_MAX = 6144;
+  // ADR-016: the gate is the gzipped size (level 9) of the minified file. The raw minified size is only logged.
+  const GZIPPED_MAX = 4608; // 4.5 KiB
 
-  it('is within the minified and gzipped budgets', async () => {
+  it('is at most 4.5 KiB gzipped (level 9) when minified', async () => {
     const { minifySync } = await import('rolldown/experimental');
     const { gzipSync } = await import('node:zlib');
     const min = minifySync('demo-badge.js', source, {
@@ -590,9 +588,9 @@ describe('size budget (AC "Small and private")', () => {
       codegen: { removeWhitespace: true },
     });
     expect(min.errors).toEqual([]);
-    const bytes = Buffer.byteLength(min.code);
-    expect(bytes, `minified: ${bytes} B`).toBeLessThanOrEqual(MINIFIED_MAX);
-    expect(gzipSync(min.code).length).toBeLessThanOrEqual(GZIPPED_MAX);
+    const gzipped = gzipSync(min.code, { level: 9 }).length;
+    console.info(`demo-badge size: ${Buffer.byteLength(min.code)} B minified, ${gzipped} B gzipped (limit ${GZIPPED_MAX})`);
+    expect(gzipped, `gzipped: ${gzipped} B`).toBeLessThanOrEqual(GZIPPED_MAX);
   });
 
   it('is a plain ES module with the version header and no imports', () => {

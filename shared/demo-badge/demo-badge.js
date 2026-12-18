@@ -1,10 +1,11 @@
 // shared: demo-badge v1.0.0 (tamer196/tamer196.github.io/shared)
 // <demo-badge>: cross-links and the "Demo · sample data" badge (ADR-008, ADR-014, SEC-11). Spec: Demo Badge Spec (PORT-49).
 // No dependencies, Shadow DOM. Styles go through a constructable stylesheet: no <style>, no style="" (no CSP allowance).
-// Size budget: 6 KB minified. The CSS is kept compact on purpose (the minifier does not touch template strings).
+// Size budget (ADR-016): at most 4,608 bytes (4.5 KiB) gzipped at level 9 of the minified file; checked in demo-badge.test.js.
+// The CSS is kept compact on purpose (the minifier does not touch template strings).
 const KEY = 'demo-badge:collapsed';
 const E = 'calc(12px + env(safe-area-inset-';
-const CSS = `:host{all:initial;position:fixed;z-index:2147483000;bottom:${E}bottom,0px));left:${E}left,0px));max-width:calc(100vw - 24px);font:14px/1.4 system-ui,sans-serif;color:var(--demo-badge-fg,var(--fg));--bg:#fff;--fg:#1f2328;--mu:#59636e;--bd:#d1d9e0;--ct:#818b98;--hv:#f2f4f7;--ac:#0b57d0;--sb:#fff1c7;--st:#6a4200;--sd:#b7791f;--rb:#e3edfd;--rt:#1a4594;--dg:#b3261e;--ds:#b3261e;--od:#fff;--sc:rgb(15 18 24/.5);--sh:0 1px 2px rgb(15 18 24/.1),0 8px 24px rgb(15 18 24/.16)}
+const CSS = `:host{all:initial;position:fixed;z-index:2147483000;bottom:${E}bottom,0px));left:${E}left,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--demo-badge-fg,var(--fg));--bg:#fff;--fg:#1f2328;--mu:#59636e;--bd:#d1d9e0;--ct:#818b98;--hv:#f2f4f7;--ac:#0b57d0;--sb:#fff1c7;--st:#6a4200;--sd:#b7791f;--rb:#e3edfd;--rt:#1a4594;--dg:#b3261e;--ds:#b3261e;--od:#fff;--sc:rgb(15 18 24/.5);--sh:0 1px 2px rgb(15 18 24/.1),0 8px 24px rgb(15 18 24/.16)}
 :host([theme=dark]){color-scheme:dark;--bg:#1e232a;--fg:#e6edf3;--mu:#a2acb8;--bd:#3a424d;--ct:#7d8794;--hv:#2a3038;--ac:#86b7ff;--sb:#3b2f10;--st:#f6d47e;--sd:#e3b341;--rb:#162b4a;--rt:#b0ccff;--dg:#ff9b93;--ds:#f2706a;--od:#1a0b0a;--sc:rgb(0 0 0/.6);--sh:0 1px 2px rgb(0 0 0/.4),0 8px 24px rgb(0 0 0/.45)}
 :host([placement$=end]){left:auto;right:${E}right,0px))}
 :host([placement=top-end]){top:${E}top,0px));bottom:auto}
