@@ -43,8 +43,10 @@ projects:
   - id: signature-demo
     order: 2
     title: Signature Demo
-    pitch: Draw or type a signature, export it, and sign a sample document, all in the browser.
-    status: coming-soon
+    pitch: Draw your signature, place it on a sample agreement and download the signed PDF, all in the browser.
+    status: live
+    screenshot: signature-demo.png
+    screenshotAlt: The Signature Demo signed-document step, with a one-page sample service agreement carrying a drawn signature and a Download PDF button.
     demo: https://tamer196.github.io/signuture-demo/
     repos:
       - { label: Code, url: https://github.com/tamer196/signuture-demo }
