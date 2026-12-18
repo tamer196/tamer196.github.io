@@ -18,3 +18,5 @@ compose.test.yaml
 compose.prod.yaml
 scripts/pages-preview.mjs
 tests/e2e/guards.ts
+.lighthouseci
+lighthouserc.*.json
