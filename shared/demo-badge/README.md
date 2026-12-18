@@ -63,7 +63,7 @@ Use `AppComponent` bindings only for the attributes below. Do not bind URLs from
 
 | Attribute | Values / default | Notes |
 |---|---|---|
-| `variant` | `sample-data` (default), `read-only`, `links` | Status "Demo · sample data", "Read-only demo", or none (title "A portfolio project by Tamer Shamma"). An unknown value logs a warning and uses `sample-data`. |
+| `variant` | `sample-data` (default), `read-only`, `links` | Status "Demo · sample data", "Read-only demo", or none (title "A portfolio project by Tamer Shamma"). An unknown value uses `sample-data`. |
 | `code-url` | URL, **required** | "Source code on GitHub". Without it the row is dropped and a warning is logged. |
 | `portfolio-url` | default `https://tamer196.github.io/` | "Back to the portfolio". |
 | `docs-url` | optional | "API docs". |
@@ -81,7 +81,7 @@ Attributes are read on connect and again whenever they change.
 * **Theme.** The badge mirrors `<html data-theme="light|dark">` onto its own `theme` attribute with a `MutationObserver`. Without a valid `data-theme` it follows `prefers-color-scheme` (and its changes). Do not set `theme` yourself; the component owns it.
 * **Accessibility.** The root is an `<aside aria-label="About this demo">` in both states. All targets are at least 44×44 px, focus is visible, text meets 4.5:1 in light and dark, transitions are off under `prefers-reduced-motion`, it works at 360 px and at 200% zoom (the panel scrolls inside), and it is hidden in print.
 * **Isolation.** Shadow DOM plus `:host{all:initial}`: app CSS cannot restyle it. The panel is opaque, so it stays readable on any page.
-* **Browsers.** Needs constructable stylesheets (Chrome/Edge 73, Firefox 101, Safari 16.4). Without them the badge logs a warning and renders nothing, rather than showing unstyled.
+* **Browsers.** Needs constructable stylesheets (Chrome/Edge 73, Firefox 101, Safari 16.4). Without them the badge renders nothing, rather than showing unstyled.
 
 ## Theming variables
 
@@ -97,7 +97,7 @@ An app that sets them is responsible for at least 4.5:1 contrast of `fg` and `ac
 
 ## Tests
 
-`demo-badge.test.js` (Vitest + jsdom) runs in the portfolio repo's CI with `npm run test:ci`. It stubs what jsdom lacks (constructable stylesheets, `<dialog>.showModal`, layout). `tests/e2e/demo-badge.spec.ts` runs the real component in Chromium under the strictest CSPs of Shared Patterns §14 (Astro, Angular) and checks that no `securitypolicyviolation` fires, plus focus, sizes and axe.
+`demo-badge.test.js` (Vitest + jsdom) runs in the portfolio repo's CI with `npm run test:ci`. It stubs what jsdom lacks (`<dialog>.showModal`, `location.reload`) and checks sizes and contrast on the stylesheet text, because jsdom has no layout. `tests/e2e/demo-badge.spec.ts` runs the real component in Chromium under the strictest CSPs of Shared Patterns §14 (Astro, Angular) and checks that no `securitypolicyviolation` fires, plus focus, sizes and axe.
 
 ```bash
 docker compose -f compose.test.yaml run --rm test      # lint, unit tests, build, e2e

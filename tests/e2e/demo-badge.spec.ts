@@ -85,6 +85,60 @@ for (const policy of ['astro', 'angular'] as const) {
       expect(shape).toEqual({ sheets: 1, style: 0 });
     });
 
+    test('real key presses work inside the open panel (Tab order, Enter, Space, Esc)', async ({ page }) => {
+      await open(page, { policy });
+      const active = () =>
+        host(page).evaluate(
+          (el) =>
+            el.shadowRoot?.activeElement?.getAttribute('aria-label') ??
+            el.shadowRoot?.activeElement?.textContent?.trim() ??
+            null,
+        );
+      const hide = page.getByRole('button', { name: 'Hide demo details' });
+      const reset = page.getByRole('button', { name: 'Reset demo data' });
+      const dialog = page.getByRole('dialog', { name: 'Reset demo data?' });
+
+      // Tab walks Hide -> every link -> Reset, then leaves the badge.
+      await hide.focus();
+      const order = [await active()];
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press('Tab');
+        order.push(await active());
+      }
+      expect(order).toEqual([
+        'Hide demo details',
+        'Back to the portfolio',
+        'Source code on GitHub',
+        'API docs',
+        'Reset demo data',
+      ]);
+      await page.keyboard.press('Tab');
+      expect(await shadowFocus(page)).toBeNull();
+      await page.keyboard.press('Shift+Tab');
+      await expect(reset).toBeFocused();
+
+      // Enter and Space open the confirmation dialog.
+      await page.keyboard.press('Enter');
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(reset).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+
+      // Enter on Hide collapses and persists; Esc collapses too.
+      await hide.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('demo-badge .pill')).toBeFocused();
+      expect(await page.evaluate(() => localStorage.getItem('demo-badge:collapsed'))).toBe('1');
+      await page.keyboard.press('Enter');
+      await expect(hide).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('demo-badge .pill')).toBeFocused();
+    });
+
     test('the Reset dialog works under the policy (focus, Esc, confirm)', async ({ page }) => {
       await open(page, { policy });
       const reset = page.getByRole('button', { name: 'Reset demo data' });

@@ -185,7 +185,10 @@ class DemoBadge extends HTMLElement {
     aside.dataset.state = this.#collapsed ? 'collapsed' : 'expanded';
     pill.onclick = () => toggle(false);
     hide.onclick = () => toggle(true);
-    panel.onkeydown = (e) => e.key === 'Escape' && toggle(true);
+    // A block body, never an expression: an `on*` handler that returns false cancels the event, which would block Tab.
+    panel.onkeydown = (e) => {
+      if (e.key === 'Escape') toggle(true);
+    };
 
     if (sample && this.hasAttribute('reset')) {
       const reset = button('reset', { 'aria-haspopup': 'dialog' }, icon('reset'), 'Reset demo data');
