@@ -253,6 +253,18 @@ describe('collapse', () => {
     expect(q(b, 'aside').dataset.state).toBe('collapsed');
   });
 
+  it('never cancels a non-Escape keydown inside the panel (Tab, Enter, Space keep working)', () => {
+    const b = mount({ 'code-url': CODE, reset: '', variant: 'sample-data' });
+    for (const key of ['Tab', 'Enter', ' ', 'ArrowDown']) {
+      for (const target of [hide(b), q(b, 'a'), q(b, '.panel')]) {
+        const e = new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true });
+        target.dispatchEvent(e);
+        expect(e.defaultPrevented, `${key} on ${target.className || target.tagName}`).toBe(false);
+      }
+    }
+    expect(q(b, 'aside').dataset.state).toBe('expanded');
+  });
+
   it('is collapsed on load when "1" is stored, and page load does not move focus', () => {
     localStorage.setItem(KEY, '1');
     const b = mount({ 'code-url': CODE });
