@@ -41,7 +41,7 @@ env:
 jobs:
   frontend:
     name: Front end # "Front end (Angular)" in Angular repos
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # Playwright older than 1.61 cannot install on ubuntu-latest (26.04): use ubuntu-24.04 then (shared/README.md)
     timeout-minutes: 20
     defaults:
       run:
@@ -142,7 +142,7 @@ jobs:
           --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress .
 
       - name: Build the Docker image (keeps "run with Docker" working)
-        run: docker build --tag site:ci .
+        run: docker build --tag site:ci --build-arg BUILD_DIR="$BUILD_DIR" --build-arg BASE_PATH="$BASE_PATH" "$APP_DIR"
 
       - name: Scan the image
         run: >

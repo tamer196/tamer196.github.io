@@ -167,7 +167,7 @@ describe('docker and compose: npm ci --ignore-scripts', () => {
   });
 
   it('static-site.Dockerfile pins nginx-unprivileged to 1.31.7 or newer (1.30.6 has open fixed CVEs, PORT-62)', () => {
-    const m = read('docker/static-site.Dockerfile').match(/ARG NGINX_IMAGE=nginxinc\/nginx-unprivileged:(\d+)\.(\d+)\.(\d+)-alpine/);
+    const m = read('docker/static-site.Dockerfile').match(/^FROM nginxinc\/nginx-unprivileged:(\d+)\.(\d+)\.(\d+)-alpine/m);
     assert.ok(m);
     const [maj, min, pat] = m.slice(1).map(Number);
     assert.ok(maj > 1 || min > 31 || (min === 31 && pat >= 7), `nginx ${maj}.${min}.${pat} is too old`);
@@ -175,8 +175,10 @@ describe('docker and compose: npm ci --ignore-scripts', () => {
 
   it('static-site.Dockerfile pins its base images (no latest) and has a HEALTHCHECK', () => {
     const t = read('docker/static-site.Dockerfile');
-    assert.match(t, /ARG NODE_IMAGE=node:\d+\.\d+\.\d+-alpine[\d.]+/);
-    assert.match(t, /ARG NGINX_IMAGE=nginxinc\/nginx-unprivileged:\d+\.\d+\.\d+-alpine[\d.]+/);
+    // literal FROM lines: Dependabot cannot read ARG defaults (FROM ${IMAGE})
+    assert.match(t, /^FROM node:\d+\.\d+\.\d+-alpine[\d.]+ AS build$/m);
+    assert.match(t, /^FROM nginxinc\/nginx-unprivileged:\d+\.\d+\.\d+-alpine[\d.]+ AS runtime$/m);
+    assert.doesNotMatch(t, /^FROM \$\{/m);
     assert.doesNotMatch(t, /:latest/);
     assert.match(t, /HEALTHCHECK/);
   });
