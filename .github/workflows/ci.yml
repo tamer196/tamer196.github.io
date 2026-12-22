@@ -1,4 +1,4 @@
-# shared: ci-frontend v1.0.1 (tamer196/tamer196.github.io/shared)
+# shared: ci-frontend v1.0.2 (tamer196/tamer196.github.io/shared)
 # Adopted copy for the portfolio (PORT-11): env block unchanged (APP_DIR ".", BUILD_DIR dist, BASE_PATH "/").
 # The "Shared templates" job at the end checks the shared/ folder itself (PORT-50) and is specific to this repo.
 # Hardening (ADR-013): no pull_request_target/workflow_run with PR code; no ${{ github.event.* }} in run:;
