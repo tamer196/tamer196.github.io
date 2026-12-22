@@ -1,23 +1,21 @@
 # syntax=docker/dockerfile:1
-# shared: static-site.Dockerfile v1.0.1 (tamer196/tamer196.github.io/shared)
-ARG NODE_IMAGE=node:24.23.0-alpine3.25
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30.6-alpine3.24
-
-FROM ${NODE_IMAGE} AS build
+# shared: static-site.Dockerfile v1.0.2 (tamer196/tamer196.github.io/shared)
+# Images are written inline so Dependabot (docker ecosystem) can propose new tags; it cannot read ARG defaults.
+# nginx 1.31 (mainline), not 1.30.6: 1.30.6 has open fixed nginx CVEs (1.30.7 is not published as an image).
+FROM node:24.23.0-alpine3.25 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build:pages
 
-FROM ${NGINX_IMAGE} AS runtime
-# Fix in v1.0.1 (PORT-11): the pinned base image lags behind fixed HIGH/CRITICAL Alpine and nginx CVEs, which fails the
-# "Security scan" job. The base pins nginx in /etc/apk/world, so unpin it, drop the optional nginx modules (a static site
-# does not use them) and upgrade; then run as non-root again (an explicit USER also satisfies Trivy rule DS-0002).
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24 AS runtime
+# A static site uses none of the optional nginx modules: drop them (fewer packages, fewer CVEs). Then pick up Alpine fixes
+# published after the base image was built (openssl, zlib, busybox, ...). nginx itself stays pinned by the base tag.
 USER root
 RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
- && sed -i 's/^nginx=.*/nginx/' /etc/apk/world \
  && apk upgrade --no-cache
+# nginx-unprivileged already runs as uid 101; say so, so scanners (Trivy DS-0002) see a non-root user. Keep this line.
 USER 101
 # BUILD_DIR: Pages artifact folder; BASE_PATH: "/" or "/<repo>/" (same values as in ci.yml)
 ARG BUILD_DIR=dist

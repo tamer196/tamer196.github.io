@@ -44,6 +44,12 @@ Each project repo is meant to be readable on its own: a visitor opening `.github
    | `e2e` | Playwright smoke against `pages-preview` serving `BUILD_DIR` at `BASE_PATH`, with the guards |
    | `lighthouse` | Portfolio only |
 
+   **Runner and Playwright.** `ubuntu-latest` is Ubuntu 26.04. Playwright **1.61 or newer** supports it (it ships the 26.04 dependency list; 1.56 to 1.60 do not, and `npx playwright install --with-deps` fails). If the repo's `@playwright/test` is older than 1.61, set `runs-on: ubuntu-24.04` on the Front end job (and on any other job that installs Playwright browsers) until you upgrade.
+
+   **App in a subfolder** (SnakeGame: `web/`). Set `APP_DIR` in `ci.yml`, and keep the `Dockerfile`, `docker/nginx.conf.template` and `.dockerignore` **inside that folder**: the Docker build context is the app folder, not the repo root (`docker build web`, and `context: ./web` in the Compose files). The Security job already builds with `"$APP_DIR"` as the context; the Trivy `fs` scan still runs on the repo root.
+
+   **Image base.** Both base images are written inline in the `FROM` lines, not as `ARG` defaults, because Dependabot's docker ecosystem only reads literal `FROM image:tag` lines: it proposes new `node` and `nginx-unprivileged` tags monthly (7-day cooldown), and the Trivy image scan catches anything published in between. The `Dockerfile` removes the unused nginx modules and runs `apk upgrade --no-cache` as root, which refreshes the Alpine libraries but **not nginx**: nginx stays pinned by the base tag. Keep the explicit `USER 101` after it (Trivy rule DS-0002, HIGH).
+
 5. Put a **meta CSP** on every HTML page, using the policy for your stack (next section). The CI guard fails the build if a page has no CSP, no `worker-src`, contains `'unsafe-eval'`, or registers a service worker.
 6. Add `.nvmrc` containing `24` and install with `npm ci --ignore-scripts`, also locally. If one package truly needs its install script, run `npm rebuild <package>` for that package only and say so in the PR.
 7. Copy `docker/static-site.Dockerfile` → `Dockerfile`, `docker/nginx.conf.template` → `docker/nginx.conf.template`, and the three files from `compose/`. Set the build args and the host port. Your `.dockerignore` must contain `.git`, `.env`, `node_modules`, `dist`, `.angular`, `.astro`, `playwright-report` and `test-results`.

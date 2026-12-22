@@ -1,4 +1,4 @@
-# shared: compose.test.yaml v1.0.1 (tamer196/tamer196.github.io/shared)
+# shared: compose.test.yaml v1.0.2 (tamer196/tamer196.github.io/shared)
 # compose.test.yaml (exits with the test result). Run: docker compose -f compose.test.yaml run --rm test
 # The Playwright image ships Node 26, which satisfies Astro 7 (>= 22.23.4). Keep its tag in step with @playwright/test.
 services:

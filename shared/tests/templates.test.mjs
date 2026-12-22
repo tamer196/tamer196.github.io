@@ -121,7 +121,7 @@ describe('workflows: pinning and hardening (ADR-013)', () => {
 
   it('ci-frontend: the Security scan job builds and scans site:ci', () => {
     const t = read('workflows/ci-frontend.yml');
-    assert.match(t, /docker build --tag site:ci \./);
+    assert.match(t, /docker build --tag site:ci --build-arg BUILD_DIR="\$BUILD_DIR" --build-arg BASE_PATH="\$BASE_PATH" "\$APP_DIR"/);
     assert.match(t, /image --severity HIGH,CRITICAL[^\n]*site:ci/);
   });
 
@@ -157,10 +157,28 @@ describe('docker and compose: npm ci --ignore-scripts', () => {
     });
   }
 
+  it('static-site.Dockerfile runs the runtime stage as non-root: USER 101 after the root-only apk upgrade (PORT-62, Trivy DS-0002)', () => {
+    const t = read('docker/static-site.Dockerfile');
+    const runtime = t.slice(t.indexOf('AS runtime'));
+    const users = runtime.split('\n').filter((l) => /^USER\s/.test(l));
+    assert.ok(users.length > 0, 'runtime stage has no USER');
+    assert.equal(users.at(-1), 'USER 101', 'the last USER of the runtime stage must be 101');
+    assert.ok(runtime.indexOf('apk upgrade --no-cache') < runtime.lastIndexOf('USER 101'), 'apk upgrade must run before the final USER 101');
+  });
+
+  it('static-site.Dockerfile pins nginx-unprivileged to 1.31.7 or newer (1.30.6 has open fixed CVEs, PORT-62)', () => {
+    const m = read('docker/static-site.Dockerfile').match(/^FROM nginxinc\/nginx-unprivileged:(\d+)\.(\d+)\.(\d+)-alpine/m);
+    assert.ok(m);
+    const [maj, min, pat] = m.slice(1).map(Number);
+    assert.ok(maj > 1 || min > 31 || (min === 31 && pat >= 7), `nginx ${maj}.${min}.${pat} is too old`);
+  });
+
   it('static-site.Dockerfile pins its base images (no latest) and has a HEALTHCHECK', () => {
     const t = read('docker/static-site.Dockerfile');
-    assert.match(t, /ARG NODE_IMAGE=node:\d+\.\d+\.\d+-alpine[\d.]+/);
-    assert.match(t, /ARG NGINX_IMAGE=nginxinc\/nginx-unprivileged:\d+\.\d+\.\d+-alpine[\d.]+/);
+    // literal FROM lines: Dependabot cannot read ARG defaults (FROM ${IMAGE})
+    assert.match(t, /^FROM node:\d+\.\d+\.\d+-alpine[\d.]+ AS build$/m);
+    assert.match(t, /^FROM nginxinc\/nginx-unprivileged:\d+\.\d+\.\d+-alpine[\d.]+ AS runtime$/m);
+    assert.doesNotMatch(t, /^FROM \$\{/m);
     assert.doesNotMatch(t, /:latest/);
     assert.match(t, /HEALTHCHECK/);
   });

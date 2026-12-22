@@ -1,4 +1,4 @@
-# shared: ci-frontend v1.0.1 (tamer196/tamer196.github.io/shared)
+# shared: ci-frontend v1.0.2 (tamer196/tamer196.github.io/shared)
 # Adopted copy for the portfolio (PORT-11): env block unchanged (APP_DIR ".", BUILD_DIR dist, BASE_PATH "/").
 # The "Shared templates" job at the end checks the shared/ folder itself (PORT-50) and is specific to this repo.
 # Hardening (ADR-013): no pull_request_target/workflow_run with PR code; no ${{ github.event.* }} in run:;
@@ -41,7 +41,7 @@ env:
 jobs:
   frontend:
     name: Front end # "Front end (Angular)" in Angular repos
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # Playwright older than 1.61 cannot install on ubuntu-latest (26.04): use ubuntu-24.04 then (shared/README.md)
     timeout-minutes: 20
     defaults:
       run:
@@ -142,7 +142,7 @@ jobs:
           --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress .
 
       - name: Build the Docker image (keeps "run with Docker" working)
-        run: docker build --tag site:ci .
+        run: docker build --tag site:ci --build-arg BUILD_DIR="$BUILD_DIR" --build-arg BASE_PATH="$BASE_PATH" "$APP_DIR"
 
       - name: Scan the image
         run: >

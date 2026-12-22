@@ -1,4 +1,4 @@
-# shared: ci-dotnet v1.0.1 (tamer196/tamer196.github.io/shared)
+# shared: ci-dotnet v1.0.2 (tamer196/tamer196.github.io/shared)
 # Hardening (ADR-013): see Shared Patterns §2 (also in the header of ci-frontend.yml). Publishing follows ADR-015 (push once by digest, scan, then tag latest).
 name: CI
 

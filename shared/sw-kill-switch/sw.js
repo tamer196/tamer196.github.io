@@ -1,4 +1,4 @@
-// shared: sw-kill-switch v1.0.1 (tamer196/tamer196.github.io/shared)
+// shared: sw-kill-switch v1.0.2 (tamer196/tamer196.github.io/shared)
 // sw.js: kill switch (PORT-52 SEC-06). Deploy at the exact path of the worker that was registered.
 // Never deployed unless the runbook "07 Release > Service-worker kill-switch runbook" is used.
 self.addEventListener('install', () => self.skipWaiting());

@@ -20,7 +20,7 @@ describe('Node line (ADR-005: Node 24 LTS in CI and Docker)', () => {
   it('.nvmrc pins the line', () => expect(read('.nvmrc').trim()).toBe(NODE_LINE));
 
   it('the Dockerfile build image is on the line', () =>
-    expect(firstMatch(read('Dockerfile'), /^ARG NODE_IMAGE=node:(\d+)\./m)).toBe(NODE_LINE));
+    expect(firstMatch(read('Dockerfile'), /^FROM node:(\d+)\..* AS build$/m)).toBe(NODE_LINE));
 
   it('the dev compose image is on the line', () =>
     expect(firstMatch(read('compose.yaml'), /image:\s+node:(\d+)\./)).toBe(NODE_LINE));
