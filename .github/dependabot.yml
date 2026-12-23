@@ -19,6 +19,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: typescript      # 7.x is outside the peer range of typescript-eslint (<6.1) and @astrojs/check (^5 || ^6)
         update-types: ["version-update:semver-major"]
+      # Repo-local (PORT-76): the Playwright image tag in compose.test.yaml must equal the locked @playwright/test
+      # (tests/unit/version-consistency.test.ts), and Dependabot bumps them in separate PRs, so each one fails alone.
+      # Bump them together by hand (PR "chore(deps): playwright x.y.z"). Security updates are not blocked.
+      - dependency-name: "@playwright/test"
+      - dependency-name: playwright-core
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
@@ -32,6 +37,7 @@ updates:
     ignore:   # repo-local (PORT-61): same Node line as the Dockerfile
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+      - dependency-name: playwright   # repo-local (PORT-76): moves together with @playwright/test, by hand (see the npm block)
   # .NET repos only:
   # - package-ecosystem: nuget
   #   directory: /
