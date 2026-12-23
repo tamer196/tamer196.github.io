@@ -21,7 +21,7 @@
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "yaml": "2.9.1"
   },
   "devDependencies": {
