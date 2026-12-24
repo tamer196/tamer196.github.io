@@ -2,7 +2,7 @@
 # compose.yaml (development)
 services:
   dev:
-    image: node:24.23.0-alpine3.25
+    image: node:24.24.0-alpine3.25
     working_dir: /app
     command: sh -c "npm ci --ignore-scripts && npm start -- --host 0.0.0.0"   # Astro: npm run dev -- --host; Vite: npm run dev -- --host
     environment:
